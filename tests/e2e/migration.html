@@ -1,0 +1,8 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>G7.3.5 Migration tests</title><pre id="result">RUNNING</pre><script type="module">
+import {openPersistence} from '../../src/js/services/persistence-adapter.js';
+import {stageLegacyMigration} from '../../src/js/services/legacy-migration.js';
+const name='vfs-migration-test-'+crypto.randomUUID(),out=document.querySelector('#result');let a,count=0;
+const check=(v,label)=>{if(!v)throw Error(label);count++;out.textContent+='\nPASS '+label;};
+let raw=JSON.stringify([{id:'f',parent:'root',name:'á.txt',type:'file',text:'ñ 😀'}]);const storage={getItem:()=>raw};
+try{a=await openPersistence({name});check((await stageLegacyMigration(a,storage)).status==='staged','atomic import');check(await (await a.get('contents','f')).blob.text()==='ñ 😀','Unicode roundtrip');check((await stageLegacyMigration(a,storage)).status==='already-staged'&&(await a.snapshot()).revision===1,'idempotence');raw='[]';let rejected=false;try{await stageLegacyMigration(a,storage)}catch{rejected=true;}check(rejected&&(await a.snapshot()).revision===1,'changed source blocked');a.close();await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase(name);r.onsuccess=resolve;r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('cleanup blocked'));});out.textContent+='\nPASS '+count+'/4';document.body.dataset.result='pass';}catch(e){a?.close();out.textContent+='\nFAIL '+e;document.body.dataset.result='fail';}
+</script></html>

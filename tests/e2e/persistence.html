@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>G7.3.4 Persistence tests</title><pre id="result">RUNNING</pre><script type="module">
+import {openPersistence} from '../../src/js/services/persistence-adapter.js';
+const name='vfs-adapter-test-'+crypto.randomUUID(), out=document.querySelector('#result');let a,b,count=0;
+const check=(v,label)=>{if(!v)throw Error(label);count++;out.textContent+='\nPASS '+label;};
+const put=(store,value)=>({store,op:'put',value});
+try {
+a=await openPersistence({name});b=await openPersistence({name});
+check((await a.snapshot()).revision===0,'initial revision');
+await a.commit([put('nodes',{id:'a',parent:'root',nameKey:'a'}),put('contents',{nodeId:'a',blob:new Blob(['á'])})],0);
+check((await b.snapshot()).revision===1 && await (await b.get('contents','a')).blob.text()==='á','atomic batch and Blob');
+let conflict=false;try{await b.commit([put('nodes',{id:'b'})],0);}catch(e){conflict=e.message==='VFS_REVISION_CONFLICT';}check(conflict && !(await a.get('nodes','b')),'stale revision rejected');
+let rollback=false;try{await a.commit([put('metadata',{key:'test',value:1}),put('nodes',{id:'b',parent:'root',nameKey:'a'})],1);}catch{rollback=true;}check(rollback && !(await a.get('metadata','test')) && (await a.snapshot()).revision===1,'constraint rollback');
+const results=await Promise.allSettled([a.commit([put('metadata',{key:'x',value:1})],1),b.commit([put('metadata',{key:'y',value:1})],1)]);check(results.filter(r=>r.status==='fulfilled').length===1 && (await a.snapshot()).revision===2,'concurrent writers');
+a.close();b.close();a=await openPersistence({name});check((await a.snapshot()).revision===2,'reopen persistence');a.close();
+await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase(name);r.onsuccess=resolve;r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('cleanup blocked'));});out.textContent+='\nPASS '+count+'/6';document.body.dataset.result='pass';
+}catch(e){a?.close();b?.close();out.textContent+='\nFAIL '+e;document.body.dataset.result='fail';}
+</script></html>

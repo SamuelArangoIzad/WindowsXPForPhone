@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planTransfer,createTransferService} from '../../src/js/services/transfer-service.js';
+import {makeContent} from '../../src/js/services/file-service.js';
+const root={id:'root',parent:null,name:'C:',type:'folder',trashState:'active',revision:1};
+const node=(id,parent,type='folder')=>({id,parent,name:id,nameKey:id,type,trashState:'active',revision:1});
+function state(){return {nodes:[root,node('docs','root'),node('sub','docs'),node('f','sub','file'),node('dest','root'),{id:'trash',parent:'docs',name:'trash',type:'file',trashState:'deleted',revision:1}],contents:[makeContent('f',new Blob([Uint8Array.of(0,255)],{type:'image/png'})),makeContent('trash',new Blob())],metadata:[{key:'migrationState',value:{status:'active'}}],revision:3};}
+function options(){let i=0;return {newId:()=>`new${++i}`,clock:()=> '2026-12-02T00:00:00.000Z'};}
+const req={id:'docs',parent:'dest',mode:'copy'};
+test('copy subtree remaps IDs and parents and excludes deleted nodes',()=>{const p=planTransfer(state(),req,options());assert.equal(p.id,'new1');assert.deepEqual(p.batch.filter(o=>o.store==='nodes').map(o=>[o.value.id,o.value.parent]),[['new1','dest'],['new2','new1'],['new3','new2']]);});
+test('copy preserves binary bytes and MIME',async()=>{const p=planTransfer(state(),req,options());const c=p.batch.find(o=>o.store==='contents').value;assert.equal(c.nodeId,'new3');assert.equal(c.mimeType,'image/png');assert.deepEqual([...new Uint8Array(await c.blob.arrayBuffer())],[0,255]);});
+test('move preserves IDs and contents and increments root revision',()=>{const p=planTransfer(state(),{...req,mode:'move'});assert.equal(p.batch.length,1);assert.equal(p.batch[0].value.id,'docs');assert.equal(p.batch[0].value.parent,'dest');assert.equal(p.batch[0].value.revision,2);});
+test('individual files can be moved and copied',()=>{assert.equal(planTransfer(state(),{id:'f',parent:'dest',mode:'move'}).batch[0].value.type,'file');assert.equal(planTransfer(state(),{id:'f',parent:'dest',mode:'copy'},options()).batch.length,2);});
+test('cycles and root protected',()=>{for(const mode of ['copy','move']){assert.throws(()=>planTransfer(state(),{...req,parent:'sub',mode}),/CYCLE/);assert.throws(()=>planTransfer(state(),{...req,id:'root',mode}),/ROOT_PROTECTED/);}});
+test('collisions and invalid destination rejected',()=>{assert.throws(()=>planTransfer(state(),{...req,parent:'root',name:'DEST'}),/COLLISION/);assert.throws(()=>planTransfer(state(),{...req,parent:'f'}),/NOT_DIRECTORY/);assert.throws(()=>planTransfer(state(),{...req,name:'a/b'}),/INVALID_NAME/);});
+test('invalid IDs and staged volume rejected',()=>{assert.throws(()=>planTransfer(state(),req,{newId:()=> 'docs'}),/INVALID_ID/);const s=state();s.metadata[0].value.status='staged';assert.throws(()=>planTransfer(s,req),/NOT_ACTIVE/);});
+test('one atomic batch uses snapshot revision',async()=>{let calls=0;const a={snapshot:async()=>state(),commit:async(batch,rev)=>{calls++;assert.equal(rev,3);assert.equal(batch.length,4);return 4;}};assert.deepEqual(await createTransferService(a,options()).copy('docs','dest'),{id:'new1',revision:4});assert.equal(calls,1);});
+test('failure propagated without retry or partial writes by service',async()=>{let calls=0;const s=state();const a={snapshot:async()=>s,commit:async()=>{calls++;throw Error('VFS_REVISION_CONFLICT');}};await assert.rejects(createTransferService(a,options()).copy('docs','dest'),/REVISION_CONFLICT/);assert.equal(calls,1);assert.equal(s.nodes.length,6);});
+test('corrupt content and hidden source blocked before commit',async()=>{const s=state();s.contents=[];let calls=0;const a={snapshot:async()=>s,commit:async()=>{calls++;}};await assert.rejects(createTransferService(a).copy('docs','dest'),/MISSING_CONTENT/);assert.equal(calls,0);assert.throws(()=>planTransfer(state(),{...req,id:'trash'}),/HIDDEN/);});

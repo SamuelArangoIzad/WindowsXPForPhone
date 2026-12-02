@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeBatch,readRevision,createPersistenceAdapter} from '../../src/js/services/persistence-adapter.js';
+const put=(value)=>({store:'nodes',op:'put',value});
+test('batch copies input',()=>{const input={id:'a',nested:{x:1}};const batch=normalizeBatch([put(input)]);input.nested.x=2;assert.equal(batch[0].value.nested.x,1);});
+test('duplicate keys rejected',()=>assert.throws(()=>normalizeBatch([put({id:'a'}),{store:'nodes',op:'delete',key:'a'}])));
+test('reserved revision cannot be modified',()=>assert.throws(()=>normalizeBatch([{store:'metadata',op:'put',value:{key:'volumeRevision',value:4}}])));
+test('invalid operations rejected',()=>{for(const b of [[],null,[put({})],[{store:'unknown',op:'delete',key:'a'}]])assert.throws(()=>normalizeBatch(b));});
+test('revision validates persisted record',()=>{assert.equal(readRevision(undefined),0);assert.equal(readRevision({value:3}),3);assert.throws(()=>readRevision({value:-1}));assert.throws(()=>readRevision({value:'3'}));});
+test('closed adapter refuses access',async()=>{let count=0;const a=createPersistenceAdapter({close(){count++;}});a.close();a.close();assert.equal(count,1);await assert.rejects(a.snapshot(),/closed/);});
+test('invalid expected revision rejected before I/O',async()=>{const a=createPersistenceAdapter({});await assert.rejects(a.commit([put({id:'a'})],-1),/revision/);});

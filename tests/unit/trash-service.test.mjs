@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planTrash,createTrashService} from '../../src/js/services/trash-service.js';
+import {makeContent} from '../../src/js/services/file-service.js';
+const n=(id,parent,type='folder',trashState='active',name=id)=>({id,parent,type,trashState,name,revision:1,...(id!=='root'&&trashState==='active'?{nameKey:name.toLowerCase()}:{})});
+const state=()=>({nodes:[n('root',null),n('docs','root'),n('f','docs','file'),n('bin','root','folder','deleted'),n('b','bin','file'),n('nested','bin','folder','deleted'),n('x','nested','file'),n('dest','root')],contents:['f','b','x'].map(id=>makeContent(id,new Blob([id]))),metadata:[{key:'migrationState',value:{status:'active'}}],revision:3});
+const options={clock:()=> '2026-12-02T00:00:00.000Z'};
+const plan=(mode,id,parent,name,s=state())=>planTrash(s,{mode,id,parent,name},options);
+test('logical deletion preserves descendants and content',()=>{const p=plan('remove','docs');assert.equal(p.batch.length,1);const v=p.batch[0].value;assert.equal(v.trashState,'deleted');assert.equal(v.deletedAt,options.clock());assert.equal(v.revision,2);assert.ok(!('nameKey' in v));});
+test('restore preserves id and independently deleted descendants',()=>{const p=plan('restore','bin');assert.equal(p.batch.length,1);assert.equal(p.batch[0].value.nameKey,'bin');assert.equal(p.batch[0].value.trashState,'active');assert.ok(!('deletedAt' in p.batch[0].value));});
+test('restore with explicit new parent and name resolves collision',()=>{const s=state();s.nodes.push(n('collision','root','folder','active','BIN'));assert.throws(()=>plan('restore','bin',undefined,undefined,s),/COLLISION/);assert.equal(plan('restore','bin','dest','Recovered',s).batch[0].value.parent,'dest');});
+test('hidden parent and cyclic restore rejected',()=>{assert.throws(()=>plan('restore','nested'),/HIDDEN/);assert.throws(()=>plan('restore','bin','nested'),/CYCLE/);});
+test('purge deletes entire subtree including nested trash and blobs',()=>{const p=plan('purge','bin');assert.equal(p.count,4);assert.deepEqual(p.batch.filter(o=>o.store==='contents').map(o=>o.key).sort(),['b','x']);});
+test('empty deduplicates nested deleted trees',()=>{const p=plan('empty');assert.equal(p.count,4);assert.equal(new Set(p.batch.map(o=>o.store+o.key)).size,p.batch.length);});
+test('root active nodes and hidden removal protected',()=>{assert.throws(()=>plan('remove','root'),/ROOT/);assert.throws(()=>plan('purge','docs'),/NOT_DELETED/);assert.throws(()=>plan('remove','b'),/HIDDEN/);});
+test('staged volume and corrupt content rejected',()=>{const s=state();s.metadata[0].value.status='staged';assert.throws(()=>plan('empty',undefined,undefined,undefined,s),/NOT_ACTIVE/);s.metadata[0].value.status='active';s.contents=[];assert.throws(()=>plan('empty',undefined,undefined,undefined,s),/MISSING_CONTENT/);});
+test('single batch commit uses volume revision and conflicts propagate',async()=>{let calls=0;const a={snapshot:async()=>state(),commit:async(b,r)=>{calls++;assert.equal(r,3);assert.equal(b.length,6);throw Error('VFS_REVISION_CONFLICT');}};await assert.rejects(createTrashService(a).empty(),/CONFLICT/);assert.equal(calls,1);});
+test('empty trash is no-op and listing is independent',async()=>{const s=state();let calls=0;const service=createTrashService({snapshot:async()=>s,commit:async()=>{calls++;}});const list=await service.list();assert.equal(list.length,2);list[0].name='changed';assert.equal(s.nodes[3].name,'bin');s.nodes=s.nodes.slice(0,3);s.contents=s.contents.slice(0,1);assert.deepEqual(await service.empty(),{count:0,revision:3});assert.equal(calls,0);});

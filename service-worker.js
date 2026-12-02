@@ -1,5 +1,13 @@
-const VERSION = "9c6987ff6562bfb3";
+const VERSION = "4d93e457e7979119";
 const ASSETS = [
+  "./src/js/services/quota-service.js",
+  "./src/js/services/trash-service.js",
+  "./src/js/services/transfer-service.js",
+  "./src/js/services/file-service.js",
+  "./src/js/services/directory-service.js",
+  "./src/js/services/legacy-migration.js",
+  "./src/js/services/persistence-adapter.js",
+  "./src/js/services/indexeddb-engine.js",
   "./apps/system-diagnostics/system-diagnostics.js",
   "./src/css/diagnostics98.css",
   "./apps/task-manager/task-manager.js",

@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {usage,projectUsage,createQuotaAdapter,browserStorage,requestPersistence} from '../../src/js/services/quota-service.js';
+import {makeContent} from '../../src/js/services/file-service.js';
+const n=(id,parent,type='folder',trashState='active')=>({id,parent,type,trashState,name:id,revision:1,createdAt:null,updatedAt:null,...(id!=='root'&&trashState==='active'?{nameKey:id}:{})});
+const state=()=>({nodes:[n('root',null),n('a','root','file'),n('bin','root','folder','deleted'),n('b','bin','file')],contents:[makeContent('a',new Blob(['abc'],{type:'text/plain'})),makeContent('b',new Blob(['12345'],{type:'image/png'}))],revision:2,metadata:[]});
+const put=(id,text)=>({store:'contents',op:'put',value:makeContent(id,new Blob([text],{type:'text/plain'}))});
+const mock=(s=state())=>({snapshot:async()=>s,commit:async()=>3});
+test('payload bytes include inherited trash and MIME categories',()=>{const u=usage(state());assert.equal(u.totalBytes,8);assert.equal(u.trashBytes,5);assert.equal(u.activeBytes,3);assert.equal(u.byType.images,5);assert.equal(u.byType.documents,3);});
+test('project replacement does not double count',()=>assert.equal(projectUsage(state(),[put('a','1234')]).totalBytes,9));
+test('project purge frees bytes',()=>assert.equal(projectUsage(state(),[{store:'contents',op:'delete',key:'b'},{store:'nodes',op:'delete',key:'b'}]).totalBytes,3));
+test('invalid content and quota rejected',()=>{const s=state();s.contents=[];assert.throws(()=>usage(s));assert.throws(()=>createQuotaAdapter(mock(),{maxBytes:-1}));});
+test('quota rejection precedes write',async()=>{let calls=0;const a=createQuotaAdapter({...mock(),commit:async()=>{calls++;}},{maxBytes:8});await assert.rejects(a.commit([put('a','1234')],2),/QUOTA_EXCEEDED/);assert.equal(calls,0);});
+test('over quota volume permits reductions and unchanged size',async()=>{const a=createQuotaAdapter(mock(),{maxBytes:2});assert.equal(await a.commit([put('a','x')],2),3);assert.equal(await a.commit([put('a','abc')],2),3);});
+test('stale revision and physical quota errors propagate',async()=>{const a=createQuotaAdapter({...mock(),commit:async()=>{throw new DOMException('full','QuotaExceededError');}});await assert.rejects(a.commit([put('a','x')],1),/CONFLICT/);await assert.rejects(a.commit([put('a','x')],2),/BROWSER_QUOTA/);});
+test('statistics separate virtual quota from browser quota',async()=>{const a=createQuotaAdapter(mock(),{maxBytes:10});assert.equal((await a.statistics()).availableBytes,2);assert.equal((await browserStorage({estimate:async()=>({usage:50,quota:100}),persisted:async()=>false})).availableBytes,50);});
+test('unsupported and denied browser storage APIs handled',async()=>{assert.equal((await browserStorage({})).quotaBytes,null);assert.equal(await requestPersistence({persist:async()=>false}),false);assert.equal(await requestPersistence({persist:async()=>{throw Error();}}),null);});
