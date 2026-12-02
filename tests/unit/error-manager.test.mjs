@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createErrorManager,installGlobalErrorHandlers} from '../../src/js/core/error-manager.js';
+test('bounded journal and monotonic IDs',()=>{const m=createErrorManager({limit:2,clock:()=>42}); for(let i=0;i<3;i++)m.report(new Error()); assert.deepEqual(m.list().map(r=>r.id),[2,3]);assert.equal(m.list()[0].time,42);});
+test('severity counts and clear',()=>{const m=createErrorManager();m.report(null,{severity:'critical'});m.report(null,{severity:'warning'});assert.deepEqual(m.summary(),{total:2,warning:1,error:0,critical:1});m.clear();assert.equal(m.summary().total,0);});
+test('private exception contents omitted',()=>{const m=createErrorManager();const r=m.report(new Error('SECRET'));assert.ok(!JSON.stringify(r).includes('SECRET'));assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(m.list()));});
+test('invalid configuration and severity',()=>{assert.throws(()=>createErrorManager({limit:0}));assert.throws(()=>createErrorManager().report(null,{severity:'bad'}));});
+test('notification failures isolated',()=>{const m=createErrorManager({notify:()=>{throw Error()}});m.report(null);assert.equal(m.list().length,1);});
+test('reentrant notification bounded',()=>{let m; m=createErrorManager({notify:()=>m.report(null)});m.report(null);assert.equal(m.list().length,2);});
+test('global handlers idempotent and removable',()=>{const t=new EventTarget(),m=createErrorManager();const off=installGlobalErrorHandlers(t,m);assert.equal(off,installGlobalErrorHandlers(t,m));t.dispatchEvent(new Event('error'));t.dispatchEvent(new Event('unhandledrejection'));assert.deepEqual(m.list().map(r=>r.code),['GLOBAL_ERROR','UNHANDLED_REJECTION']);off();t.dispatchEvent(new Event('error'));assert.equal(m.list().length,2);});

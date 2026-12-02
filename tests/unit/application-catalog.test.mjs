@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createApplicationCatalog} from '../../src/js/core/application-catalog.js';
+const entry = () => ({id:'calculator', title:'Calculadora', aliases:['calc'], mount: () => 42});
+test('lookup and mount',()=>{const c=createApplicationCatalog([entry()]);assert.equal(c.get('calculator').mount(),42);});
+test('command normalization',()=>{const c=createApplicationCatalog([entry()]);assert.equal(c.resolve(' CALC.EXE '),'calculator');assert.equal(c.resolve('calc.exe other'),undefined);});
+test('unknown and inherited names rejected',()=>{const c=createApplicationCatalog([entry()]);assert.equal(c.get('constructor'),undefined);assert.equal(c.resolve('__proto__'),undefined);});
+test('duplicate identifiers rejected',()=>assert.throws(()=>createApplicationCatalog([entry(),entry()]),TypeError));
+test('duplicate aliases rejected',()=>assert.throws(()=>createApplicationCatalog([entry(),{...entry(),id:'other'}]),TypeError));
+test('invalid mount rejected',()=>assert.throws(()=>createApplicationCatalog([{...entry(),mount:null}]),TypeError));
+test('catalog snapshot and aliases immutable',()=>{const e=entry();const c=createApplicationCatalog([e]);e.aliases.push('other');c.list().pop();assert.equal(c.list().length,1);assert.equal(c.resolve('other'),undefined);assert.throws(()=>c.get('calculator').aliases.push('other'),TypeError);});

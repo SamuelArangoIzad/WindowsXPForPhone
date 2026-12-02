@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServiceRegistry} from '../../src/js/core/service-registry.js';
+import {createKernelRuntime} from '../../src/js/core/kernel-runtime.js';
+const noop=()=>{};
+test('dependency ordering and runtime integration',()=>{const log=[];const s=createServiceRegistry([{id:'b',requires:['a'],run:()=>log.push('b')},{id:'a',run:()=>log.push('a')}]);assert.equal(createKernelRuntime(s.plan()).start().phase,'ready');assert.deepEqual(log,['a','b']);assert.equal(s.get('b').status,'ready');});
+test('missing dependency rejected before execution',()=>assert.throws(()=>createServiceRegistry([{id:'a',requires:['b'],run:noop}]),/Unknown/));
+test('cycles rejected',()=>assert.throws(()=>createServiceRegistry([{id:'a',requires:['b'],run:noop},{id:'b',requires:['a'],run:noop}]),/Circular/));
+test('duplicate or invalid definitions rejected',()=>{assert.throws(()=>createServiceRegistry([{id:'a',run:noop},{id:'a',run:noop}]),TypeError);assert.throws(()=>createServiceRegistry([{id:'a'}]),TypeError);});
+test('dependency guard and idempotent start',()=>{let n=0;const s=createServiceRegistry([{id:'a',run:noop},{id:'b',requires:['a'],run:()=>n++}]);assert.throws(()=>s.start('b'),/Dependencies/);s.start('a');s.start('b');s.start('b');assert.equal(n,1);});
+test('failure prevents dependent initialization and retry',()=>{const s=createServiceRegistry([{id:'a',run:()=>{throw Error('failure')}},{id:'b',requires:['a'],run:noop}]);assert.throws(()=>createKernelRuntime(s.plan()).start(),/failure/);assert.equal(s.get('a').status,'failed');assert.equal(s.get('b').status,'pending');assert.throws(()=>s.start('a'));});
+test('immutable snapshots and copied dependencies',()=>{const requires=['a'];const s=createServiceRegistry([{id:'a',run:noop},{id:'b',requires,run:noop}]);requires.push('c');assert.deepEqual(s.get('b').requires,['a']);assert.throws(()=>s.list().pop(),TypeError);assert.equal(s.get('missing'),undefined);});
+test('async initializer rejected rather than marked ready',()=>{const s=createServiceRegistry([{id:'a',run:async()=>{}}]);assert.throws(()=>s.start('a'),/Asynchronous/);assert.equal(s.get('a').status,'failed');});

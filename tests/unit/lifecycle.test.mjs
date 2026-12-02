@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createLifecycleScope} from '../../src/js/services/lifecycle.js';
+test('pause and resume are idempotent',()=>{const s=createLifecycleScope(), a=[];s.add({pause:()=>a.push('p'),resume:()=>a.push('r'),dispose:()=>{}});s.setActive(false);s.setActive(false);s.setActive(true);assert.deepEqual(a,['p','r']);});
+test('dispose in reverse order only once',()=>{const s=createLifecycleScope(),a=[];for(const n of [1,2])s.add({dispose:()=>a.push(n)});s.dispose();s.dispose();assert.deepEqual(a,[2,1]);assert.equal(s.state,'disposed');});
+test('cleanup failures isolated',()=>{const a=[],s=createLifecycleScope(e=>a.push(e.message));s.add({dispose:()=>a.push('ok')});s.add({dispose:()=>{throw Error('bad')}});s.dispose();assert.deepEqual(a,['bad','ok']);});
+test('late resource disposed immediately',()=>{const s=createLifecycleScope();s.dispose();let n=0;s.add({dispose:()=>n++});assert.equal(n,1);assert.equal(s.setActive(true),false);});
+test('registration during suspension pauses resource',()=>{const s=createLifecycleScope();s.setActive(false);let n=0;s.add({pause:()=>n++,dispose:()=>{}});assert.equal(n,1);});
+test('individual release is idempotent',()=>{const s=createLifecycleScope();let n=0;const off=s.add({dispose:()=>n++});assert.equal(off(),true);assert.equal(off(),false);s.dispose();assert.equal(n,1);});
+test('invalid resource rejected',()=>{assert.throws(()=>createLifecycleScope().add({}),TypeError);});

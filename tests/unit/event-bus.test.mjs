@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createEventBus, EVENTS} from '../../src/js/core/event-bus.js';
+import {createProcessManager} from '../../src/js/core/process-manager.js';
+test('ordered delivery and topic isolation',()=>{const b=createEventBus(), a=[];b.subscribe('x',e=>a.push(e.payload));b.subscribe('y',()=>a.push(0));b.subscribe('x',()=>a.push(2));assert.deepEqual(b.publish('x',1),{delivered:2,failed:0});assert.deepEqual(a,[1,2]);});
+test('unsubscribe is idempotent',()=>{const b=createEventBus();const off=b.subscribe('x',()=>assert.fail());assert.equal(off(),true);assert.equal(off(),false);assert.equal(b.publish('x').delivered,0);});
+test('once survives reentrant publish',()=>{const b=createEventBus();let n=0;b.once('x',()=>{n++;b.publish('x');});b.publish('x');b.publish('x');assert.equal(n,1);});
+test('subscriber errors isolated',()=>{const errors=[];const b=createEventBus((e,t)=>errors.push(t));let n=0;b.subscribe('x',()=>{throw Error('test');});b.subscribe('x',()=>n++);assert.deepEqual(b.publish('x'),{delivered:1,failed:1});assert.equal(n,1);assert.deepEqual(errors,['x']);});
+test('invalid arguments rejected',()=>{const b=createEventBus();assert.throws(()=>b.subscribe('',()=>{}),TypeError);assert.throws(()=>b.subscribe('x',null),TypeError);assert.throws(()=>b.publish(null),TypeError);});
+test('subscription changes during delivery',()=>{const b=createEventBus();let n=0;let off;b.subscribe('x',()=>{off();b.subscribe('x',()=>n++);});off=b.subscribe('x',()=>assert.fail());b.publish('x');assert.equal(n,0);b.publish('x');assert.equal(n,1);});
+test('process notifications reflect state and avoid duplicate transitions',()=>{const b=createEventBus(), p=createProcessManager(()=>10,b), events=[];for(const t of [EVENTS.PROCESS_STARTED,EVENTS.PROCESS_VISIBILITY,EVENTS.PROCESS_ENDED])b.subscribe(t,e=>{events.push(e.payload.state);assert.ok(Object.isFrozen(e.payload));});const {pid}=p.start('a','A');p.setVisibility(pid,false);p.setVisibility(pid,false);p.setVisibility(pid,true);p.end(pid);p.end(pid);assert.deepEqual(events,['running','minimized','running','terminated']);});

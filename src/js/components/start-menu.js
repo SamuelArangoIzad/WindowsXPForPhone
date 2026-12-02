@@ -1,4 +1,5 @@
 // G7.1.6 - hierarchical Start menu, local actions only.
+import { resolveApplicationCommand } from '../core/application-registry.js';
 import { openWindow } from '../core/window-manager.js';
 import { xpAlert, xpPrompt } from '../services/dialogs.js';
 import { fs } from '../services/filesystem.js';
@@ -15,11 +16,11 @@ export function initializeStartMenu() {
  b.addEventListener('click',()=>{if(panel.hidden)expand();else collapse(entry);});
  b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();expand();panel.querySelector('button:not(:disabled)')?.focus();}});return entry;}
  async function search(){const query=await xpPrompt('Nombre o fragmento del archivo:', '', 'Buscar archivos y carpetas');if(!query?.trim())return;const needle=query.trim().toLocaleLowerCase(),matches=[],seen=new Set();const stack=[{id:'root',path:'C:'}];while(stack.length){const {id,path}=stack.pop();if(seen.has(id))continue;seen.add(id);for(const x of fs.list(id)){const full=path+' / '+x.name;if(x.name.toLocaleLowerCase().includes(needle))matches.push(full);if(x.type==='folder')stack.push({id:x.id,path:full});}}await xpAlert(matches.length?matches.slice(0,30).join('\n')+(matches.length>30?'\n... '+matches.length+' resultados':''):'No se encontraron coincidencias.','Buscar archivos y carpetas');}
- async function run(){const input=await xpPrompt('Escriba un comando virtual: notepad, calc, mspaint, cmd, explorer, control, media, mines o solitaire.', '', 'Ejecutar');if(!input?.trim())return;const aliases={notepad:'notepad',calc:'calculator',mspaint:'paint',cmd:'terminal',explorer:'computer',control:'settings',media:'media',mines:'mines',solitaire:'solitaire'};const key=input.trim().toLowerCase().replace(/\.exe$/,'');if(Object.hasOwn(aliases,key))openWindow(aliases[key]);else await xpAlert('Comando virtual no reconocido. No se ejecutan programas del dispositivo.','Ejecutar');}
+ async function run(){const input=await xpPrompt('Escriba un comando virtual: notepad, calc, mspaint, cmd, explorer, control, media, mines, solitaire, taskmgr o msinfo32.', '', 'Ejecutar');if(!input?.trim())return;const id=resolveApplicationCommand(input);if(id)openWindow(id);else await xpAlert('Comando virtual no reconocido. No se ejecutan programas del dispositivo.','Ejecutar');}
  content.replaceChildren();
  group(content,'Programas','folder',p=>{group(p,'Accesorios','folder',a=>a.append(app('notepad','Bloc de notas','notepad'),app('calculator','Calculadora'),app('paint','Paint','paint'),app('terminal','MS-DOS','computer')));group(p,'Juegos','folder',a=>a.append(app('mines','Buscaminas'),app('solitaire','Solitario')));group(p,'Multimedia','media',a=>a.append(app('media','Reproductor multimedia','media')));p.append(app('computer','Mi PC','computer'));});
  group(content,'Documentos','folder',p=>p.append(app('documents','Mis documentos','folder'),app('recycle-bin','Papelera de reciclaje','bin-empty')));
- group(content,'Configuración','computer',p=>p.append(app('settings','Panel de control','computer')));
+ group(content,'Configuración','computer',p=>p.append(app('settings','Panel de control','computer'),app('task-manager','Administrador de tareas','computer'),app('system-diagnostics','Diagnóstico del sistema','computer')));
  group(content,'Buscar','folder',p=>p.append(action('Archivos y carpetas','file',search)));
  content.append(action('Ayuda','file',()=>xpAlert('Use Programas para abrir aplicaciones, Documentos para acceder a sus archivos y Ejecutar para comandos virtuales. El escritorio y los archivos se guardan en este navegador.','Ayuda de WindowsXPForPhone')),action('Ejecutar...','computer',run));
  button.addEventListener('click',()=>{if(menu.hidden){groups.filter(g=>g.parent===content).forEach(collapse);menu.hidden=false;button.setAttribute('aria-expanded','true');content.querySelector('button')?.focus();}else close();});

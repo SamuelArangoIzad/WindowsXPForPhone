@@ -1,18 +1,18 @@
+let diagnosticProviders;
+export function configureDiagnosticProviders(providers) { diagnosticProviders = providers; }
+import { errorManager } from "./error-manager.js";
+import { resourceManager } from "./resource-manager.js";
+import { bindApplicationResources, disposeApplication } from "../services/lifecycle.js";
+import { processManager } from "./process-manager.js";
 import { initializeWindowViewport, constrainWindow } from "../services/window-viewport.js";
-import { mountMediaPlayer } from "../../../apps/media-player/player.js";
-import { mountMines, mountSolitaire } from "../../../apps/games/games.js";
-import { mountTerminal } from "../../../apps/terminal/terminal.js";
-import { mountPaint } from "../../../apps/paint/paint.js";
-import { mountNotepad } from "../../../apps/notepad/notepad.js";
-import { mountCalculator } from "../../../apps/calculator/calculator.js";
-import { mountSettings } from "../../../apps/settings/settings.js";
-import { mountExplorer } from "../../../apps/explorer/explorer.js";
+import { getApplication } from "./application-registry.js";
 const windows = new Map();
 
 let zIndex = 10;
 let desktopSnapshot = null;
 function syncTaskState() {
-    for (const {window: win, task} of windows.values()) {
+    for (const {window: win, task, pid} of windows.values()) {
+        processManager.setVisibility(pid, !win.hidden);
         task.setAttribute('aria-pressed', String(!win.hidden && win.classList.contains('window-focused')));
         task.classList.toggle('active', !win.hidden && win.classList.contains('window-focused'));
         task.classList.toggle('task-minimized', win.hidden);
@@ -39,54 +39,6 @@ export function toggleDesktop() {
 }
 
 
-const applications = {
-    media: { title: "Reproductor multimedia" },
-    mines: { title: "Buscaminas" },
-    solitaire: { title: "Solitario" },
-    paint: { title: "Paint" },
-    computer: {
-        title: "Mi PC",
-        address: "Mi PC",
-        folders: [
-            "Disco local (C:)",
-            "Mis documentos",
-            "Panel de control"
-        ]
-    },
-    documents: {
-        title: "Mis documentos",
-        address: "C:\\Mis documentos",
-        folders: [
-            "Imagenes",
-            "Musica",
-            "Videos",
-            "Documentos"
-        ]
-    },
-    "recycle-bin": {
-        title: "Papelera de reciclaje",
-        address: "Papelera",
-        folders: []
-    },
-    notepad: {
-        title: "Bloc de notas"
-    },
-    calculator: {
-        title: "Calculadora"
-    },
-    terminal: {
-        title: "Simbolo del sistema"
-    },
-    settings: {
-        title: "Panel de control",
-        folders: [
-            "Pantalla",
-            "Sonidos",
-            "Sistema",
-            "Fecha y hora"
-        ]
-    }
-};
 
 function focusWindow(win) {
     document.querySelectorAll(".classic-window").forEach(item => item.classList.toggle("window-focused", item === win));
@@ -121,7 +73,7 @@ function minimize98(win) {
 export function windowCommand98(win, action) {
     const entry = windows.get(win.dataset.app);
     if (!entry || entry.window !== win) return;
-    if (action === 'close') { win.remove(); entry.task.remove(); windows.delete(win.dataset.app); focusTop(); }
+    if (action === 'close') { disposeApplication(win); win.remove(); entry.task.remove(); windows.delete(win.dataset.app); processManager.end(entry.pid); focusTop(); }
     else if (action === 'minimize') { minimize98(win); focusTop(); }
     else if (action === 'restore') { win.hidden = false; setMaximized(win, false); focusWindow(win); }
     else if (action === 'maximize') { win.hidden = false; setMaximized(win, true); focusWindow(win); }
@@ -167,63 +119,8 @@ function attachResize98(win,layer) {
     for(const type of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
 }
 
-function createContent(app, content, appId) {
-    if (appId === "media") { mountMediaPlayer(content); return; }
-    if (appId === "mines") { mountMines(content); return; }
-    if (appId === "solitaire") { mountSolitaire(content); return; }
-    if (appId === "terminal") { mountTerminal(content); return; }
-    if (appId === "paint") { mountPaint(content); return; }
-    if (appId === "notepad") { mountNotepad(content); return; }
-    if (appId === "calculator") { mountCalculator(content); return; }
-    if (appId === "settings") { mountSettings(content); return; }
-    if (["computer", "documents", "recycle-bin"].includes(appId)) { mountExplorer(appId, content); return; }
-    if (app.folders) {
-        const grid = document.createElement("div");
-        grid.className = "folder-grid";
-
-        app.folders.forEach(name => {
-            const button = document.createElement("button");
-
-            button.className = "folder-item";
-
-            const icon = document.createElement("span");
-            icon.className = "folder-icon";
-
-            const label = document.createElement("span");
-            label.textContent = name;
-
-            button.append(icon, label);
-            grid.append(button);
-
-            button.addEventListener("click", () => {
-                content.closest(".classic-window")
-                    .querySelector(".window-status")
-                    .textContent = name + " seleccionado";
-            });
-        });
-
-        content.append(grid);
-
-        if (!app.folders.length) {
-            content.textContent = "No hay elementos.";
-        }
-
-        return;
-    }
-
-    if (app.title === "Bloc de notas") {
-        const textarea = document.createElement("textarea");
-        textarea.placeholder = "Escribe aqui...";
-        content.append(textarea);
-        return;
-    }
-
-    content.textContent =
-        "Aplicacion en desarrollo.";
-}
-
 export function openWindow(appId) {
-    const app = applications[appId];
+    const app = getApplication(appId);
 
     if (!app) return;
 
@@ -286,10 +183,8 @@ export function openWindow(appId) {
     win.querySelector(".address-value").textContent =
         app.address || app.title;
 
-    createContent(
-        app,
-        win.querySelector(".window-content"), appId
-    );
+    try { app.mount(win.querySelector(".window-content"), {terminate: requestProcessTermination, activate: openWindow, diagnostics: diagnosticProviders}); }
+    catch (error) { disposeApplication(win); errorManager.report(error,{module:appId,code:"APP_MOUNT_FAILED"}); return; }
 
     const task = document.createElement("button");
 
@@ -306,10 +201,12 @@ export function openWindow(appId) {
     initializeWindowViewport(layer);
     constrainWindow(win, layer);
 
-    windows.set(appId, {
-        window: win,
-        task
-    });
+    const {pid} = processManager.start(appId, app.title);
+    win.dataset.pid = String(pid);
+    resourceManager.allocate(pid, "window");
+    resourceManager.allocate(pid, "taskbar-button");
+    bindApplicationResources(win, pid);
+    windows.set(appId, {window: win, task, pid});
 
     focusWindow(win);
 
@@ -391,6 +288,15 @@ export function pendingPowerChanges98(){
  return [...windows.values()].filter(({window:win})=>typeof win.hasUnsavedChanges98==='function'&&win.hasUnsavedChanges98()).map(({window:win})=>win.querySelector('.window-title')?.textContent||win.dataset.app);
 }
 export function closeAllForPower98(){
- for(const {window:win,task} of windows.values()){win.remove();task.remove();}
+ for(const {window:win,task,pid} of windows.values()){disposeApplication(win);win.remove();task.remove();processManager.end(pid);}
  windows.clear();desktopSnapshot=null;syncTaskState();
+}
+
+// Close via the window manager, preserving the pending-change guard.
+export function requestProcessTermination(pid) {
+    const entry = [...windows.values()].find(item => item.pid === pid);
+    if (!entry) return 'not-found';
+    if (typeof entry.window.hasUnsavedChanges98 === 'function' && entry.window.hasUnsavedChanges98()) return 'unsaved-changes';
+    windowCommand98(entry.window, 'close');
+    return 'terminated';
 }

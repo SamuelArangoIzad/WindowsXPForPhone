@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createProcessManager} from '../../src/js/core/process-manager.js';
+test('unique increasing PIDs',()=>{const p=createProcessManager();const a=p.start('a','A');p.end(a.pid);assert.ok(p.start('a','A').pid>a.pid);});
+test('visibility transitions',()=>{const p=createProcessManager();const {pid}=p.start('a','A');assert.equal(p.get(pid).state,'running');p.setVisibility(pid,false);assert.equal(p.get(pid).state,'minimized');p.setVisibility(pid,true);assert.equal(p.get(pid).state,'running');});
+test('termination removes process',()=>{const p=createProcessManager();const {pid}=p.start('a','A');assert.equal(p.end(pid),true);assert.equal(p.get(pid),undefined);assert.equal(p.list().length,0);});
+test('unknown PID safe',()=>{const p=createProcessManager();assert.equal(p.end(42),false);assert.equal(p.setVisibility(42,true),false);});
+test('elapsed time from clock',()=>{let now=100;const p=createProcessManager(()=>now);const {pid}=p.start('a','A');now=150;assert.equal(p.get(pid).elapsedMs,50);});
+test('immutable snapshots',()=>{const p=createProcessManager();const a=p.start('a','A');assert.throws(()=>a.state='bad',TypeError);p.list().pop();assert.equal(p.list().length,1);});
+test('invalid metadata rejected',()=>{const p=createProcessManager();assert.throws(()=>p.start('','A'),TypeError);assert.equal(p.list().length,0);});

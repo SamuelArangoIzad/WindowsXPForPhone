@@ -1,0 +1,14 @@
+.task-manager98 {display:flex;flex-direction:column;gap:5px;padding:5px;min-height:0;overflow:auto;color:#000;background:#c0c0c0;font-size:12px;}
+.task-manager98 button {font:inherit; color:#000;background:#c0c0c0;border:2px outset #eee;padding:4px 6px;cursor:pointer;}
+.task-manager98 button:disabled {color:#666;cursor:default;}
+.task-manager98 button[aria-pressed="true"] {border-style:inset;background:#000080;color:#fff;}
+.tm98-tabs,.tm98-actions {display:flex;gap:4px;flex-wrap:wrap;}
+.tm98-actions {justify-content:flex-end;}
+.tm98-scroll {overflow:auto;flex:1;min-height:65px;background:#fff;border:2px inset #eee;}
+.tm98-scroll table {border-collapse:collapse;width:100%;text-align:left;font-size:11px;}
+.tm98-scroll th,.tm98-scroll td {padding:3px;white-space:nowrap;border-bottom:1px solid #ddd;}
+.tm98-scroll th {background:#c0c0c0;position:sticky;top:0;}
+.tm98-scroll td button {width:100%;text-align:left;}
+.tm98-caption,.tm98-detail,.tm98-status {padding:3px;text-align:left;overflow-wrap:anywhere;}
+.tm98-status {margin:0;}
+@media(pointer:coarse){.task-manager98 button{min-height:36px;}}

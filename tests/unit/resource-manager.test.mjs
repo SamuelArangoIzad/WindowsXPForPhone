@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createResourceManager} from '../../src/js/core/resource-manager.js';
+import {createEventBus} from '../../src/js/core/event-bus.js';
+import {createProcessManager} from '../../src/js/core/process-manager.js';
+test('allocation and per-process inventory',()=>{const r=createResourceManager();r.register(1);r.register(2);const a=r.allocate(1,'window');const b=r.allocate(2,'scope');assert.notEqual(a.id,b.id);assert.deepEqual(r.list(1),[a]);assert.equal(r.summary().total,2);});
+test('quota enforced without partial allocation',()=>{const r=createResourceManager({limitPerProcess:1});r.register(1);r.allocate(1,'window');assert.throws(()=>r.allocate(1,'scope'),RangeError);assert.equal(r.summary().total,1);});
+test('release isolated and idempotent',()=>{const r=createResourceManager();r.register(1);r.register(2);const a=r.allocate(1,'window');assert.equal(r.release(2,a.id),false);assert.equal(r.release(1,a.id),true);assert.equal(r.release(1,a.id),false);});
+test('process cleanup removes all allocations',()=>{const r=createResourceManager();r.register(1);r.allocate(1,'window');r.releaseProcess(1);assert.equal(r.summary().total,0);assert.throws(()=>r.allocate(1,'window'));});
+test('process event integration',()=>{const bus=createEventBus(),r=createResourceManager({bus}),p=createProcessManager(Date.now,bus);const {pid}=p.start('a','A');r.allocate(pid,'window');p.end(pid);assert.equal(r.summary().processCount,0);assert.equal(r.summary().total,0);r.dispose();p.start('b','B');assert.equal(r.summary().processCount,0);});
+test('immutable records and snapshots',()=>{const r=createResourceManager();r.register(1);const a=r.allocate(1,'window');assert.throws(()=>a.type='other',TypeError);assert.throws(()=>r.summary().processes.push({}),TypeError);r.list(1).pop();assert.equal(r.summary().total,1);});
+test('invalid arguments and duplicate owner',()=>{assert.throws(()=>createResourceManager({limitPerProcess:0}),RangeError);const r=createResourceManager();assert.throws(()=>r.register(-1),TypeError);r.register(1);assert.equal(r.register(1),false);assert.throws(()=>r.allocate(1,''),TypeError);});

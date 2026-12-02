@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {taskRows,terminateTask} from '../../apps/task-manager/task-manager.js';
+import {createProcessManager} from '../../src/js/core/process-manager.js';
+import {createResourceManager} from '../../src/js/core/resource-manager.js';
+test('task rows use registered resources',()=>{const p=createProcessManager(()=>0),r=createResourceManager();const a=p.start('paint','Paint');r.register(a.pid);r.allocate(a.pid,'window');assert.equal(taskRows(p.list(),r)[0].resources,1);});
+test('unknown PID does not ask or terminate',async()=>assert.equal(await terminateTask(1,{get:()=>undefined,terminate:()=>assert.fail(),confirm:()=>assert.fail()}),'not-found'));
+test('task manager protected',async()=>assert.equal(await terminateTask(1,{get:()=>({appId:'task-manager'}),terminate:()=>assert.fail(),confirm:()=>assert.fail()}),'protected'));
+test('cancel does not terminate',async()=>assert.equal(await terminateTask(1,{get:()=>({appId:'paint'}),terminate:()=>assert.fail(),confirm:async()=>false}),'cancelled'));
+test('pending changes guard preserved',async()=>assert.equal(await terminateTask(1,{get:()=>({appId:'paint'}),terminate:()=> 'unsaved-changes',confirm:async()=>true}),'unsaved-changes'));
+test('confirmed termination uses selected PID',async()=>assert.equal(await terminateTask(7,{get:()=>({appId:'paint'}),terminate:pid=>{assert.equal(pid,7);return 'terminated';},confirm:async()=>true}),'terminated'));

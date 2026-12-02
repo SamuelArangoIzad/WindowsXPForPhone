@@ -1,0 +1,6 @@
+.diagnostics98{display:flex;flex-direction:column;gap:6px;padding:6px;min-height:0;overflow:auto;background:#c0c0c0;color:#111;font-size:12px;}
+.diag98-actions{display:flex;gap:5px;flex-wrap:wrap;}
+.diagnostics98 button,.diagnostics98 select{font:inherit;color:#111;min-height:26px;}
+.diagnostics98 pre{flex:1;min-height:80px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:2px inset #eee;padding:6px;margin:0;font:11px monospace;}
+.diagnostics98 p{margin:0;overflow-wrap:anywhere;}
+@media(pointer:coarse){.diagnostics98 button,.diagnostics98 select{min-height:36px;}}

@@ -1,5 +1,17 @@
-const VERSION = "fd6c8b8ba1951318";
+const VERSION = "9c6987ff6562bfb3";
 const ASSETS = [
+  "./apps/system-diagnostics/system-diagnostics.js",
+  "./src/css/diagnostics98.css",
+  "./apps/task-manager/task-manager.js",
+  "./src/css/task-manager98.css",
+  "./src/js/core/error-manager.js",
+  "./src/js/core/service-registry.js",
+  "./src/js/core/resource-manager.js",
+  "./src/js/core/event-bus.js",
+  "./src/js/core/process-manager.js",
+  "./src/js/core/application-catalog.js",
+  "./src/js/core/application-registry.js",
+  "./src/js/core/kernel-runtime.js",
   "./src/css/mobile98.css",
   "./src/css/power98.css",
   "./src/css/effects98.css",

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildDiagnosticReport,diagnosticSummary} from '../../apps/system-diagnostics/system-diagnostics.js';
+const input=()=>({now:0,kernel:{phase:'ready',completed:['clock'],failed:null},services:[{id:'clock',status:'ready',requires:[]}],processes:[{pid:1,appId:'paint',state:'running',elapsedMs:100,title:'private document'}],resources:{total:2,limitPerProcess:128,processes:[{pid:1,count:2}]},incidents:[{id:1,time:0,module:'kernel',severity:'critical',code:'BOOT_FAILED',type:'Error',message:'secret'}]});
+test('diagnostic report schema and timestamp',()=>{const r=buildDiagnosticReport(input());assert.equal(r.schemaVersion,1);assert.equal(r.generatedAt,'1970-01-01T00:00:00.000Z');assert.equal(r.scope,'virtual-system');});
+test('summary reflects current records',()=>assert.deepEqual(diagnosticSummary(buildDiagnosticReport(input())),{services:1,ready:1,processes:1,resources:2,incidents:1,critical:1}));
+test('private fields omitted',()=>{const s=JSON.stringify(buildDiagnosticReport(input()));assert.ok(!s.includes('secret')&&!s.includes('private document'));});
+test('orphan resource owners identified',()=>{const d=input();d.resources.processes.push({pid:9,count:1});assert.deepEqual(buildDiagnosticReport(d).resources.orphanOwners,[9]);});
+test('report independent of input snapshots',()=>{const d=input(),r=buildDiagnosticReport(d);r.kernel.completed.push('other');assert.deepEqual(d.kernel.completed,['clock']);});
+test('invalid metadata sanitized',()=>{const d=input();d.incidents[0].module='https://private.example';d.processes[0].elapsedMs=-1;const r=buildDiagnosticReport(d);assert.equal(r.incidents[0].module,'unknown');assert.equal(r.processes[0].elapsedMs,0);});
