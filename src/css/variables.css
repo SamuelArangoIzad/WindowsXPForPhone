@@ -1,0 +1,11 @@
+﻿:root {
+    --xp-blue: #245edb;
+    --xp-blue-dark: #12449d;
+    --xp-blue-light: #4b91ff;
+    --xp-green: #398b35;
+    --xp-white: #ffffff;
+    --xp-panel: #ece9d8;
+
+    --taskbar-height: 38px;
+    --font-system: Tahoma, Verdana, Arial, sans-serif;
+}

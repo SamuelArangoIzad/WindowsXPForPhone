@@ -1,0 +1,60 @@
+﻿body {
+    font-family: var(--font-system);
+    font-size: 13px;
+    background: #000;
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+}
+
+#boot-screen {
+    width: 100%;
+    height: 100dvh;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.boot-brand {
+    font-size: clamp(36px, 10vw, 80px);
+    letter-spacing: -3px;
+    font-weight: bold;
+}
+
+.boot-brand strong {
+    color: #f59b35;
+    font-style: italic;
+}
+
+#boot-screen p {
+    font-size: 20px;
+    margin-top: 8px;
+    color: #ddd;
+}
+
+.boot-progress {
+    margin-top: 40px;
+    width: 180px;
+    height: 18px;
+    border: 2px solid #888;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.boot-progress div {
+    height: 100%;
+    width: 40%;
+    background: repeating-linear-gradient(
+        90deg,
+        #3076e8 0 12px,
+        transparent 12px 15px
+    );
+    animation: boot-loading 1s linear infinite;
+}
+
+@keyframes boot-loading {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(350%); }
+}

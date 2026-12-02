@@ -1,0 +1,223 @@
+ .desktop-icon .icon { width:40px;height:40px;background-size:contain;background-repeat:no-repeat;background-position:center;border:0;box-shadow:none; }
+.desktop-icon .icon::before,.desktop-icon .icon::after {content:none;}
+.desktop-icon .computer-icon {background-image:url('../../assets/icons/system/computer.svg');background-color:transparent;}
+.desktop-icon .folder-icon {background-image:url('../../assets/icons/system/folder.svg');background-color:transparent;}
+.desktop-icon .recycle-icon {background-image:url('../../assets/icons/system/bin-empty.svg');background-color:transparent;}
+.desktop-icon .recycle-icon.bin-full {background-image:url('../../assets/icons/system/bin-full.svg');}
+.desktop-icon .notepad-icon {background-image:url('../../assets/icons/system/notepad.svg');}
+.desktop-icon .icon {image-rendering:pixelated;}
+#window-layer {z-index:5;}
+#taskbar-apps {overflow-x:auto;}
+.classic-window {max-width:100%;max-height:100%;}
+.window-title {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.window-controls {flex-shrink:0;}
+.explorer-tools {display:flex;flex-wrap:wrap;gap:3px;background:#c0c0c0;padding:4px;margin:-5px -5px 8px;}
+.classic-command {background:#c0c0c0;color:#000;border:2px outset #eee;padding:4px 6px;font-size:11px;}
+.classic-command:active {border-style:inset;}
+.folder-item img {width:32px;height:32px;image-rendering:pixelated;}
+.folder-item.selected {background:#000080;color:white;}
+.folder-item span {overflow-wrap:anywhere;}
+.window-content:has(.explorer-tools) {display:flex;flex-direction:column;}
+.window-content:has(.explorer-tools) textarea {flex:1;min-height:60px;user-select:text;}
+@media(pointer:coarse){.classic-command{min-height:34px;}}
+
+
+/* G3.4: Classic context menus */
+#classic-context-menu { position:absolute; z-index:150; width:max-content; max-width:calc(100% - 8px); background:#c0c0c0; color:#000; border:2px outset #eee; box-shadow:2px 2px #0008; padding:2px; }
+#classic-context-menu button { display:block; width:100%; text-align:left; background:transparent; color:#000; border:0; padding:6px 20px; font:12px var(--font-system); }
+#classic-context-menu button:hover:not(:disabled),#classic-context-menu button:focus-visible { background:#000080;color:white;outline:none; }
+#classic-context-menu button:disabled { color:#808080;text-shadow:1px 1px white; }
+#classic-context-menu hr { border:0;border-top:1px solid #808080;border-bottom:1px solid white;margin:3px; }
+@media(pointer:coarse){#classic-context-menu button{min-height:40px;}.desktop-icon,.folder-item{-webkit-touch-callout:none;}}
+
+/* G3.5 */
+#start-menu {width:min(290px,calc(100% - 8px));overflow-y:auto;}
+#start-menu .start-item,#start-menu .start-category {display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:5px 8px;text-align:left;}
+#start-menu img {width:24px;height:24px;object-fit:contain;image-rendering:pixelated;flex:none;}
+#start-menu .start-arrow {margin-left:auto;}
+#start-menu .start-category[aria-expanded=true] {background:#000080;color:white;}
+#start-menu .start-submenu {background:#dedede;border:2px inset #eee;margin:2px 0 4px 9px;}
+#start-menu .start-submenu .start-item {font-size:11px;}
+@media(pointer:coarse){#start-menu .start-item,#start-menu .start-category {min-height:44px;}}
+
+/* G3.6 */
+#desktop .classic-window,#desktop #taskbar,#desktop #start-menu,#desktop .menu-content,#desktop #start-menu footer,#desktop #system-tray,#desktop #start-button,#desktop .task-app,#desktop .window-controls button {background:var(--settings-face,#c0c0c0);}
+#desktop .window-titlebar {background:linear-gradient(90deg,var(--settings-title,#000080),var(--settings-gradient,#1084d0));}
+.settings-content {background:var(--settings-face,#c0c0c0);display:flex;flex-direction:column;gap:8px;user-select:text;}
+.settings-content h3 {font-size:12px;}
+.settings-tabs,.settings-actions {display:flex;flex-wrap:wrap;gap:4px;}
+.settings-tabs button[aria-pressed=true] {border-style:inset;}
+.settings-panel {flex:1;min-height:80px;border:2px groove white;padding:8px;overflow:auto;overflow-wrap:anywhere;}
+.settings-panel label {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.settings-panel select {max-width:100%;font:inherit;}
+.settings-panel p {margin-bottom:6px;}
+.settings-actions button,.settings-tabs button {min-height:26px;}
+@media(pointer:coarse){.settings-actions button,.settings-tabs button {min-height:36px;}}
+
+/* G3.7 Calculator */
+.calculator-content {background:var(--settings-face,#c0c0c0);display:flex;flex-direction:column;gap:3px;padding:4px;overflow:auto;}
+.calc-display {display:block;background:white;border:2px inset #eee;color:#111;text-align:right;padding:4px;font: bold 18px monospace;min-height:28px;overflow-wrap:anywhere;user-select:text;}
+.calc-memory {height:12px;font-size:11px;color:#333;}
+.calc-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;}
+.calc-grid button {background:var(--settings-face,#c0c0c0);border:2px outset #eee;color:#000080;font:12px Tahoma,Arial,sans-serif;min-height:25px;padding:2px;}
+.calc-grid button:active {border-style:inset;}
+.calc-grid .calc-function {color:#a00000;}
+#window-layer .classic-window[data-app="calculator"] {height:min(420px,calc(100% - 12px));width:min(330px,calc(100% - 12px));}
+#window-layer .classic-window[data-app="calculator"].maximized {width:100%!important;height:100%!important;}
+@media(pointer:coarse){.calc-grid button{min-height:36px;}}
+
+/* G3.8 Notepad */
+.notepad-content {display:flex;flex-direction:column;gap:3px;padding:0!important;overflow:visible!important;}
+.notepad-content textarea {flex:1;min-height:60px;padding:5px;user-select:text;background:white;color:black;}
+.notepad-menu {display:flex;background:var(--settings-face,#c0c0c0);color:black;gap:4px;padding:3px;}
+.notepad-menu details {position:relative;}
+.notepad-menu summary {cursor:pointer;list-style:none;padding:4px;}
+.notepad-menu details[open] summary {background:#000080;color:white;}
+.notepad-dropdown {position:absolute;top:100%;left:0;z-index:4;min-width:130px;background:#c0c0c0;border:2px outset white;}
+.notepad-dropdown button,.notepad-picker button {display:block;width:100%;text-align:left;background:#c0c0c0;color:black;border:0;padding:7px;}
+.notepad-dropdown button:hover,.notepad-dropdown button:focus {background:#000080;color:white;}
+.notepad-picker {display:flex;flex-direction:column;padding:5px;background:#c0c0c0;max-height:60%;overflow:auto;}
+.notepad-picker select {width:100%;min-height:60px;}
+
+/* G3.9 Paint */
+.paint-content {display:flex;flex-direction:column;gap:4px;background:#c0c0c0!important;padding:3px!important;overflow:auto!important;}
+.paint-bar,.paint-tools,.paint-palette {display:flex;flex-wrap:wrap;gap:3px;flex-shrink:0;}
+.paint-content button,.paint-content select {background:#c0c0c0;color:#111;border:2px outset white;padding:4px;font:11px Tahoma,Arial,sans-serif;}
+.paint-content button[aria-pressed=true],.paint-content button:active {border-style:inset;background:#a9a9a9;}
+.paint-area {flex:1;min-height:100px;overflow:auto;background:#808080;border:2px inset white;display:grid;place-items:start center;}
+.paint-area canvas {display:block;width:min(100%,640px);height:auto;touch-action:none;background:white;cursor:crosshair;}
+.paint-palette button {width:20px;height:20px;padding:0;}
+.paint-palette input {width:30px;height:22px;padding:0;}
+@media(pointer:coarse){.paint-content button,.paint-content select{min-height:30px;}.paint-palette button{width:25px;min-height:25px;}}
+
+/* G3.10 internal dialogs */
+.xp-dialog {position:fixed;inset:0;margin:auto;width:min(340px,calc(100% - 24px));max-height:90dvh;overflow:auto;padding:3px;background:var(--settings-face,#c0c0c0);color:#111;border:2px outset #eee;box-shadow:3px 3px #0007;font:12px Tahoma,Arial,sans-serif;}
+.xp-dialog::backdrop{background:#0004;}
+.xp-dialog header{display:flex;align-items:center;justify-content:space-between;gap:6px;background:linear-gradient(90deg,var(--settings-title,#000080),var(--settings-gradient,#1084d0));color:white;font-weight:bold;padding:3px;}
+.xp-dialog button{background:#c0c0c0;color:#111;border:2px outset #eee;border-radius:0;padding:5px 12px;font:inherit;}
+.xp-dialog button:active{border-style:inset;}.xp-dialog header button{padding:0 4px;font-weight:bold;}
+.xp-dialog-body{display:flex;align-items:flex-start;gap:12px;padding:18px 10px;overflow-wrap:anywhere;white-space:pre-wrap;}
+.xp-dialog-body>div{flex:1;min-width:0;}.xp-dialog-symbol{flex:none;width:28px;height:28px;background:#f7df43;color:#111;border:1px solid #555;border-radius:50%;text-align:center;font:bold 23px Arial;}
+.xp-dialog input{display:block;width:100%;margin-top:10px;padding:5px;border:2px inset #eee;background:white;color:black;user-select:text;font:inherit;}
+.xp-dialog footer{display:flex;justify-content:center;gap:8px;padding:4px 8px 10px;}.xp-dialog footer button{min-width:74px;min-height:30px;}
+
+/* G3.11 DOS */
+.dos-content{background:#000!important;color:#ddd!important;font:13px monospace;display:flex;flex-direction:column;gap:4px;user-select:text;}
+.dos-log{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;}
+.dos-content form{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.dos-content input{flex:1;min-width:80px;background:black;color:#eee;border:1px solid #777;font:inherit;padding:4px;}
+.dos-content button{background:#c0c0c0;color:#111;border:2px outset white;padding:5px;}
+
+/* G3.12 */
+.xp-power-body{padding:14px 12px;display:grid;gap:12px;}
+.xp-power-body label{display:flex;align-items:center;gap:7px;min-height:28px;}
+.xp-power-body label input{display:inline-block;width:auto;margin:0;accent-color:#000080;}
+.xp-power-body p{line-height:1.4;}
+.xp-power-off{position:fixed;inset:0;z-index:1000;background:#000;color:#e8a64a;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;padding:24px;text-align:center;font:bold 18px Tahoma,Arial,sans-serif;}
+.xp-power-off button{background:#c0c0c0;color:#111;border:2px outset #eee;padding:10px 24px;font:14px Tahoma,Arial,sans-serif;}
+
+/* G3.13 */
+#system-tray{gap:2px;padding:0 3px;flex-shrink:0;}
+.xp-tray-button,.xp-tray-clock{background:transparent;border:1px solid transparent;color:#111;display:flex;align-items:center;padding:2px;min-width:22px;}
+.xp-tray-button:active,.xp-tray-clock:active{border:1px inset white;}
+.xp-tray-panel{position:absolute;right:3px;bottom:calc(var(--taskbar-height) + env(safe-area-inset-bottom,0px));z-index:120;width:min(260px,calc(100% - 8px));max-height:calc(100% - 48px);overflow:auto;background:#c0c0c0;color:#111;border:2px outset white;box-shadow:2px 2px #3338;padding:4px;font:12px Tahoma,Arial,sans-serif;}
+.xp-tray-panel header{background:#000080;color:white;padding:5px;font-weight:bold;}
+.xp-tray-panel button{background:#c0c0c0;color:#111;border:2px outset white;padding:5px;}
+.xp-tray-panel label,.xp-tray-panel p,.xp-tray-panel footer{display:block;padding:8px;}
+.xp-calendar-nav{display:flex;align-items:center;justify-content:space-between;padding:5px;}
+.xp-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);background:white;border:2px inset #eee;padding:3px;}
+.xp-calendar-grid span{text-align:center;padding:5px 0;}.xp-calendar-grid .weekday{font-weight:bold;}.xp-calendar-grid .today{background:#000080;color:white;}
+
+/* G3.14 */
+.retro-game{background:#c0c0c0!important;overflow:auto!important;user-select:none;color:#111;}
+.retro-game button{font:12px Tahoma,Arial,sans-serif;background:#c0c0c0;color:#111;border:2px outset white;padding:4px;}
+.retro-game>div:first-child{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:5px;}
+.mine-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));max-width:315px;margin:auto;}
+.mine-grid button{aspect-ratio:1;min-width:0;padding:0;font-weight:bold;color:#000080;}.mine-grid button.revealed{border:1px solid #999;background:#ddd;}
+.sol-board{background:#008000;padding:5px;min-width:0;}.sol-top{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-bottom:12px;}.sol-columns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}.sol-column{display:flex;flex-direction:column;min-width:0;}.sol-board button{padding:2px;min-height:28px;min-width:0;font-size:11px;}.sol-board .sol-card{background:white;color:black;border:1px solid #333;}.sol-board .red{color:#b00000;}.sol-board .back{background:#163d9e;color:white;}.sol-board .chosen{outline:2px solid #ffff00;}.sol-column .sol-card:not(:last-child){margin-bottom:-5px;}
+
+/* G3.15 */
+.retro-media{background:#c0c0c0!important;color:#111;overflow:auto!important;user-select:none;}
+.media-heading{background:#000080;color:white;font-weight:bold;padding:5px;margin-bottom:5px;}
+.media-screen{display:block;background:#000;width:100%;max-height:180px;min-height:70px;object-fit:contain;}.media-screen[hidden]{display:none!important;}
+.media-status{background:#111;color:#9bff98;padding:7px;font:12px monospace;overflow-wrap:anywhere;}
+.media-controls,.media-seek{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:5px 0;}.media-seek input{flex:1;min-width:70px;}.retro-media button{background:#c0c0c0;color:#111;border:2px outset white;padding:5px;font:12px Tahoma,Arial,sans-serif;}.retro-media button:active{border-style:inset;}.media-list{width:100%;background:white;color:black;font:12px Tahoma,Arial,sans-serif;border:2px inset white;}.media-controls input{max-width:120px;}
+@media(pointer:coarse){.retro-media button{min-height:36px;}}
+
+/* G3.16 */
+.classic-window {min-width:0; max-width:100%; max-height:100%; box-shadow:inset 1px 1px #dfdfdf, inset -1px -1px #808080, 2px 2px #0006;}
+#window-layer {isolation:isolate; z-index:10;}
+.classic-window .window-titlebar {background:linear-gradient(90deg,#808080,#b5b5b5); color:#eee;}
+.classic-window.window-focused .window-titlebar {background:linear-gradient(90deg,var(--settings-title,#000080),#1084d0);color:white;}
+.window-title {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.window-controls {flex-shrink:0;}
+.window-content {min-width:0;overscroll-behavior:contain;}
+.window-address span:last-child {min-width:0;overflow-wrap:anywhere;}
+#taskbar-apps {overflow-x:auto;scrollbar-width:none;min-width:0;}
+#taskbar-apps .task-app {flex:0 0 auto;}
+#system-tray {flex-shrink:0;}
+.desktop-icon:focus-visible {outline:1px dotted white;outline-offset:-2px;background:#00008055;}
+.desktop-icon:active {background:#00008077;}
+.classic-window button:not(.folder-item):not(.card):active, .xp-dialog button:active {border-style:inset;}
+.classic-window input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]), .xp-dialog input {max-width:100%;border:2px inset #eee;background:white;color:black;}
+.window-content::-webkit-scrollbar, #start-menu::-webkit-scrollbar {width:16px;height:16px;}
+.window-content::-webkit-scrollbar-track, #start-menu::-webkit-scrollbar-track {background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/4px 4px;}
+.window-content::-webkit-scrollbar-thumb, #start-menu::-webkit-scrollbar-thumb {background:#c0c0c0;border:2px outset #eee;}
+.window-content::-webkit-scrollbar-corner {background:#c0c0c0;}
+@media(max-width:400px){#system-tray{padding-inline:3px;}#start-button{padding-inline:5px;}.window-menu{gap:7px;flex-wrap:wrap;}}
+
+/* G4.1 responsive layout */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  :root { --taskbar-height: 44px; }
+  html, body { width: 100%; height: 100%; margin: 0; }
+  #desktop { height: 100%; height: 100dvh; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+  #taskbar { box-sizing: border-box; padding-left: max(3px, env(safe-area-inset-left)); padding-right: max(3px, env(safe-area-inset-right)); padding-bottom: env(safe-area-inset-bottom); }
+  #taskbar-apps { flex: 1 1 0; min-width: 0; overflow-x: auto; }
+  #start-button, #system-tray { flex-shrink: 0; }
+  #start-button, .task-app { min-height: 34px; }
+  .xp-tray-button, .xp-tray-clock { min-height: 34px; }
+  .desktop-icons { grid-template-columns: repeat(auto-fit, minmax(64px, 72px)); grid-auto-rows: 76px; width: min(230px, calc(100% - 20px)); max-height: calc(100% - var(--taskbar-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px); overflow-y: auto; overscroll-behavior: contain; }
+  .desktop-icon { width: 100%; min-width: 0; }
+  #start-menu { box-sizing: border-box; max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 8px); max-height: calc(100dvh - var(--taskbar-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px); overflow-y: auto; }
+  #window-layer { top: env(safe-area-inset-top); left: env(safe-area-inset-left); right: env(safe-area-inset-right); }
+  .classic-window { box-sizing: border-box; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; }
+  .classic-window:not(.maximized) { width: calc(100% - 6px) !important; max-height: calc(100% - 6px); }
+  .window-content { min-height: 0; min-width: 0; overflow: auto; }
+  .window-titlebar { min-height: 32px; }
+  .window-controls button { min-width: 30px; min-height: 30px; }
+  .window-menu, .window-address { flex-shrink: 0; }
+  .xp-dialog { box-sizing: border-box; max-width: calc(100% - 24px); max-height: 88dvh; overflow: auto; }
+  .xp-dialog input, .classic-window textarea, .classic-window input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]) { font-size: 16px; }
+  .xp-dialog footer { flex-wrap: wrap; }
+  .xp-tray-panel { max-height: calc(100dvh - var(--taskbar-height) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 12px); }
+  .classic-window video, .classic-window img { max-width: 100%; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  .desktop-icons { width: min(calc(100% - 20px), 460px); grid-template-columns: repeat(auto-fit, minmax(64px, 72px)); }
+  .classic-window:not(.maximized) { height: calc(100% - 6px) !important; }
+}
+
+/* G4.2 touch controls */
+@media (pointer: coarse) {
+ .desktop-icon,.folder-item { touch-action: manipulation; -webkit-touch-callout:none; user-select:none; }
+ .desktop-icon.xp-touch-selected { background:#00008066; outline:1px dotted white; outline-offset:-2px; }
+ #start-menu button,#classic-context-menu button { min-height:40px; touch-action:manipulation; }
+ .window-controls button,.classic-command,.task-app { touch-action:manipulation; }
+ .window-content { overscroll-behavior:contain; }
+ .desktop-icons { touch-action:pan-y; }
+ .desktop-icon img,.folder-item img { -webkit-user-drag:none; }
+}
+
+/* G4.3 mobile window management */
+.classic-window[hidden] { display:none !important; }
+.classic-window .window-titlebar { touch-action:none; user-select:none; }
+@media (max-width:760px), (max-height:500px) and (pointer:coarse) {
+ .classic-window:not(.maximized) { width:min(390px,calc(100% - 12px)) !important; height:min(330px,calc(100% - 12px)) !important; max-height:100%; }
+ .classic-window.maximized { inset:0 !important; width:100% !important; height:100% !important; max-height:100%; }
+ .window-content { overflow:auto; flex:1 1 auto; min-height:0; }
+}
+
+/* G4.4 performance */
+@media (prefers-reduced-motion: reduce) {
+ .classic-window, #start-menu, .window-content { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

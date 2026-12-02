@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    
+    
+    <title>WindowsXPForPhone</title>
+
+    <link rel="stylesheet" href="./src/css/variables.css">
+    <link rel="stylesheet" href="./src/css/reset.css">
+    <link rel="stylesheet" href="./src/css/base.css">
+    <link rel="stylesheet" href="./src/css/desktop.css">
+    <link rel="stylesheet" href="./src/css/taskbar.css">
+    <link rel="stylesheet" href="./src/css/start-menu.css">
+    <link rel="stylesheet" href="./src/css/responsive.css">
+    <link rel="stylesheet" href="./src/css/classic.css">
+    <link rel="stylesheet" href="./src/css/windows.css">
+    <link rel="stylesheet" href="./src/css/retro-enhancements.css">
+    <link rel="icon" href="./assets/icons/system/computer.svg" type="image/svg+xml">
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/system/favicon.svg">
+    <!-- G5.1 PWA identity -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./assets/icons/pwa/apple-touch-icon.png">
+    <meta name="theme-color" content="#264a7b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="WindowsXPForPhone">
+    <!-- G5.3 install PWA -->
+    <script type="module" src="./src/js/services/install-pwa.js"></script>
+    <!-- G5.4 immersive mode -->
+</head>
+<body>
+
+    <section id="boot-screen">
+        <div class="boot-brand">
+            <span>Windows</span><strong>XP</strong>
+        </div>
+        <p>ForPhone</p>
+
+        <div class="boot-progress">
+            <div></div>
+        </div>
+    </section>
+
+    <main id="desktop" hidden>
+
+        <section class="desktop-icons">
+            <button class="desktop-icon" data-app="computer">
+                <span class="icon computer-icon"></span>
+                <span>Mi PC</span>
+            </button>
+
+            <button class="desktop-icon" data-app="documents">
+                <span class="icon folder-icon"></span>
+                <span>Mis documentos</span>
+            </button>
+
+            <button class="desktop-icon" data-app="recycle-bin">
+                <span class="icon recycle-icon"></span>
+                <span>Papelera</span>
+            </button>
+            <button class="desktop-icon" data-app="notepad"><span class="icon notepad-icon"></span><span>Bloc de notas</span></button>
+        </section>
+
+        <section id="window-layer"></section>
+
+        <nav id="start-menu" hidden>
+            <header>Usuario local</header>
+
+            <div class="menu-content">
+                <button data-app="computer">Mi PC</button>
+                <button data-app="documents">Mis documentos</button>
+                <button data-app="notepad">Bloc de notas</button>
+                <button data-app="calculator">Calculadora</button>
+                <button data-app="terminal">Terminal</button>
+                <button data-app="settings">Configuracion</button>
+            </div>
+
+            <footer>
+                <button id="fullscreen-button">
+                    Abrir pantalla completa
+                </button>
+                <button id="restart-button">
+                    Reiniciar
+                </button>
+            </footer>
+        </nav>
+
+        <footer id="taskbar">
+            <button id="start-button"
+                    aria-controls="start-menu"
+                    aria-expanded="false">
+                Inicio
+            </button>
+
+            <div id="taskbar-apps"></div>
+
+            <div id="system-tray">
+                <time id="clock">00:00</time>
+            </div>
+        </footer>
+
+    </main>
+
+    <script type="module" src="./src/js/main.js"></script>
+    <!-- G5.2 offline registration -->
+    <script type="module" src="./src/js/services/offline-registration.js"></script>
+</body>
+</html>
+
+

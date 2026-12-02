@@ -1,0 +1,66 @@
+﻿#taskbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    display: flex;
+    align-items: stretch;
+
+    height: calc(
+        var(--taskbar-height) + env(safe-area-inset-bottom, 0px)
+    );
+
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    background: linear-gradient(
+        #398afa,
+        #245edb 18%,
+        #194fc6 85%,
+        #123f9d
+    );
+
+    box-shadow: 0 -1px 2px #16376f;
+    z-index: 100;
+}
+
+#start-button {
+    padding: 0 24px;
+    background: linear-gradient(
+        #77c659,
+        #3a9636 30%,
+        #287b2b 85%,
+        #216523
+    );
+
+    border: none;
+    border-radius: 0 12px 12px 0;
+
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    font-style: italic;
+    text-shadow: 1px 1px 2px #174c1b;
+}
+
+#start-button:active {
+    filter: brightness(.85);
+}
+
+#taskbar-apps {
+    flex: 1;
+    min-width: 0;
+}
+
+#system-tray {
+    background: linear-gradient(#29b2ee, #0a85d4);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-left: 1px solid #1466ad;
+}
+
+#clock {
+    white-space: nowrap;
+    font-size: 12px;
+}

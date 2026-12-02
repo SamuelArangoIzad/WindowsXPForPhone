@@ -1,0 +1,307 @@
+﻿:root {
+    --classic-face: #c0c0c0;
+    --classic-light: #ffffff;
+    --classic-shadow: #808080;
+    --classic-dark: #000000;
+    --classic-title: #000080;
+
+    --taskbar-height: 30px;
+    --font-system: "MS Sans Serif", Tahoma, Arial, sans-serif;
+}
+
+body {
+    font-family: var(--font-system);
+    font-size: 12px;
+}
+
+#desktop {
+    background-color: #31558a;
+    background-image:
+        url("../../assets/wallpapers/classic-blue.svg");
+
+    background-size: cover;
+    background-position: center;
+    user-select: none;
+}
+
+.desktop-icons {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    grid-auto-rows: 75px;
+
+    top: max(12px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+
+    gap: 8px 4px;
+}
+
+.desktop-icon {
+    width: 72px;
+    min-height: 68px;
+    padding: 3px;
+
+    font-size: 11px;
+    font-weight: normal;
+    line-height: 13px;
+
+    border: 1px solid transparent;
+    border-radius: 0;
+    text-shadow: 1px 1px 1px #17283f;
+}
+
+.desktop-icon:hover,
+.desktop-icon:focus-visible {
+    background: #00008055;
+    border: 1px dotted #ffffff;
+}
+
+.desktop-icon .icon {
+    width: 34px;
+    height: 32px;
+    border-radius: 0;
+    image-rendering: pixelated;
+}
+
+.computer-icon {
+    border: 3px outset #ddd;
+    background: linear-gradient(#b9eaff, #316589);
+    box-shadow: 2px 2px #2228;
+}
+
+.computer-icon::after {
+    width: 22px;
+    height: 5px;
+    bottom: -7px;
+    left: 3px;
+    background: #c0c0c0;
+    border: 1px outset #ddd;
+}
+
+.folder-icon {
+    border: 2px outset #e7ca69;
+    background: #e9c86c;
+    box-shadow: 1px 2px #3338;
+}
+
+.folder-icon::before {
+    border-radius: 0;
+    background: #f8e39b;
+}
+
+.recycle-icon {
+    background: #d8d8d8;
+    border: 2px outset #eee;
+}
+
+/* Classic taskbar */
+
+#taskbar {
+    height: calc(
+        var(--taskbar-height) +
+        env(safe-area-inset-bottom, 0px)
+    );
+
+    background: var(--classic-face);
+    border-top: 2px solid white;
+
+    padding-top: 2px;
+    padding-left: 2px;
+    padding-right: 2px;
+
+    box-shadow: 0 -1px #808080;
+    gap: 3px;
+}
+
+#start-button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    background: var(--classic-face);
+    color: black;
+
+    border: 2px outset #eeeeee;
+    border-radius: 0;
+
+    font-size: 12px;
+    font-style: normal;
+    font-weight: bold;
+    text-shadow: none;
+
+    padding: 0 7px;
+    margin-bottom: 2px;
+}
+
+#start-button:active,
+#start-button[aria-expanded="true"] {
+    border-style: inset;
+    filter: none;
+}
+
+#start-button::before {
+    content: "";
+    display: block;
+    width: 15px;
+    height: 15px;
+
+    background:
+        linear-gradient(#ce482e, #ce482e) 0 0 / 7px 7px,
+        linear-gradient(#70a83a, #70a83a) 8px 0 / 7px 7px,
+        linear-gradient(#386eb4, #386eb4) 0 8px / 7px 7px,
+        linear-gradient(#e5b33a, #e5b33a) 8px 8px / 7px 7px;
+
+    background-repeat: no-repeat;
+    transform: skewY(-8deg);
+}
+
+#taskbar-apps {
+    border-left: 2px groove #eeeeee;
+    margin: 2px 0;
+    display: flex;
+    gap: 3px;
+    overflow: hidden;
+}
+
+#system-tray {
+    color: black;
+    background: var(--classic-face);
+    border: 2px inset #eeeeee;
+    padding: 0 8px;
+    margin-bottom: 2px;
+}
+
+#clock {
+    font-size: 11px;
+}
+
+/* Classic start menu */
+
+#start-menu {
+    left: 2px;
+
+    width: min(230px, 94%);
+
+    bottom: calc(
+        var(--taskbar-height) +
+        env(safe-area-inset-bottom, 0px)
+    );
+
+    background: #c0c0c0;
+    border: 2px outset #eeeeee;
+    border-radius: 0;
+
+    padding-left: 25px;
+    box-shadow: 2px 2px #0008;
+
+    max-height: calc(100% - 40px);
+}
+
+#start-menu::before {
+    content: "Windows Classic";
+
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+
+    background: linear-gradient(
+        #000080,
+        #254b98
+    );
+
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 5px 2px;
+}
+
+#start-menu header {
+    display: none;
+}
+
+.menu-content {
+    background: #c0c0c0;
+    padding: 3px;
+    gap: 0;
+}
+
+.menu-content button {
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 0;
+    font-size: 12px;
+
+    color: #000000;
+    background: transparent;
+}
+
+.menu-content button:hover,
+.menu-content button:focus-visible {
+    color: white;
+    background: #000080;
+}
+
+#start-menu footer {
+    background: #c0c0c0;
+    padding: 3px;
+    border-top: 2px groove white;
+    gap: 0;
+}
+
+#start-menu footer button {
+    min-height: 32px;
+    padding: 6px 10px;
+    background: transparent;
+    color: black;
+    border: 0;
+    border-radius: 0;
+    text-align: left;
+    font-size: 12px;
+}
+
+#start-menu footer button:hover {
+    background: #000080;
+    color: white;
+}
+
+/* Classic boot screen */
+
+.boot-brand {
+    font-size: clamp(30px, 8vw, 58px);
+    letter-spacing: -2px;
+}
+
+.boot-brand strong {
+    color: #f0f0f0;
+}
+
+.boot-progress {
+    border-radius: 0;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    :root {
+        --taskbar-height: 34px;
+    }
+
+    .desktop-icons {
+        grid-template-columns: repeat(3, 68px);
+        gap: 6px 3px;
+    }
+
+    .desktop-icon {
+        width: 68px;
+    }
+
+    .menu-content button,
+    #start-menu footer button {
+        min-height: 38px;
+    }
+}

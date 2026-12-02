@@ -1,0 +1,28 @@
+import { visibleTicker } from "../../src/js/services/lifecycle.js";
+// G3.14: juegos locales
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
+function clock(node,start){node.textContent=String(Math.floor((Date.now()-start)/1000)).padStart(3,'0');}
+function ticker(content,fn){visibleTicker(content,fn);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+export function mountMines(content){
+ content.classList.add('retro-game');content.replaceChildren();const bar=document.createElement('div'),grid=document.createElement('div'),status=document.createElement('div'),timer=document.createElement('span');grid.className='mine-grid';let mines,opened,flags,ended,start,flagMode=false;const n=81,count=10;
+ const mode=button('Marcar: no',()=>{flagMode=!flagMode;mode.textContent='Marcar: '+(flagMode?'sí':'no');});bar.append(button('Nueva partida',reset),mode,timer);content.append(bar,grid,status);
+ function neighbors(i){const r=Math.floor(i/9),c=i%9,out=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)if((x||y)&&r+y>=0&&r+y<9&&c+x>=0&&c+x<9)out.push((r+y)*9+c+x);return out;}
+ function reset(){mines=null;opened=new Set();flags=new Set();ended=false;start=0;timer.textContent='000';render();}
+ function reveal(i){if(opened.has(i)||flags.has(i))return;opened.add(i);if(!neighbors(i).some(j=>mines.has(j)))neighbors(i).forEach(reveal);}
+ function mark(i){if(ended||opened.has(i))return;if(flags.has(i))flags.delete(i);else if(flags.size<count)flags.add(i);render();}
+ function play(i){if(ended||flags.has(i)||opened.has(i))return;if(!mines){const safe=new Set([i,...neighbors(i)]);mines=new Set(shuffle(Array.from({length:n},(_,j)=>j).filter(j=>!safe.has(j))).slice(0,count));start=Date.now();}if(mines.has(i)){ended='Perdiste';}else{reveal(i);if(opened.size===n-count)ended='Ganaste';}render();}
+ function render(){grid.replaceChildren();for(let i=0;i<n;i++){const open=opened.has(i),num=mines?neighbors(i).filter(j=>mines.has(j)).length:0,show=ended&&mines?.has(i);const b=button(show?'*':flags.has(i)?'F':open?(num||''):'',()=>flagMode?mark(i):play(i));b.className=open?'revealed':'';b.setAttribute('aria-label',`Casilla ${i+1}: ${show?'mina':flags.has(i)?'marcada':open?num:'cerrada'}`);b.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();mark(i);};grid.append(b);}status.textContent=ended||`Minas restantes: ${count-flags.size}`;}
+ reset();ticker(content,()=>{if(start&&!ended)clock(timer,start);});
+}
+export function mountSolitaire(content){
+ content.classList.add('retro-game','solitaire-game');content.replaceChildren();const bar=document.createElement('div'),board=document.createElement('div'),status=document.createElement('div'),timer=document.createElement('span');board.className='sol-board';let stock,waste,cols,found,selected,start,won,moves;
+ bar.append(button('Nueva partida',reset),timer);content.append(bar,board,status);const suits=['♠','♥','♣','♦'],ranks=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+ function reset(){const deck=shuffle(suits.flatMap((s,i)=>Array.from({length:13},(_,j)=>({s:i,r:j+1,up:false}))));cols=Array.from({length:7},(_,i)=>{const a=deck.splice(0,i+1);a.at(-1).up=true;return a;});stock=deck;waste=[];found=[[],[],[],[]];selected=null;start=Date.now();won=false;moves=0;render();}
+ function card(c,fn){const b=button(c.up?ranks[c.r]+suits[c.s]:'▧',fn);b.className='sol-card'+(!c.up?' back':c.s%2?' red':'');return b;}
+ function pick(type,i,j){if(won)return;selected={type,i,j};render();}
+ function source(){if(!selected)return null;const {type,i,j}=selected;const a=type==='waste'?waste:cols[i];return {a,j:type==='waste'?a.length-1:j};}
+ function move(type,i){const src=source();if(!src||src.j<0)return false;const seq=src.a.slice(src.j),first=seq[0];if(!first?.up)return false;const dst=type==='found'?found[i]:cols[i];if(dst===src.a)return false;const last=dst.at(-1);if(type==='found'){if(seq.length!==1||first.s!==i||first.r!==(last?.r||0)+1)return false;}else{if(last?(!last.up||last.r!==first.r+1||last.s%2===first.s%2):first.r!==13)return false;for(let j=1;j<seq.length;j++)if(!seq[j].up||seq[j-1].r!==seq[j].r+1||seq[j-1].s%2===seq[j].s%2)return false;}dst.push(...src.a.splice(src.j));if(src.a.length&&selected.type==='col')src.a.at(-1).up=true;selected=null;moves++;won=found.every(a=>a.length===13);render();return true;}
+ function render(){board.replaceChildren();const top=document.createElement('div');top.className='sol-top';top.append(button(stock.length?'▧ '+stock.length:'Reciclar',()=>{if(won)return;selected=null;if(stock.length){const c=stock.pop();c.up=true;waste.push(c);}else{stock=waste.reverse();waste=[];stock.forEach(c=>c.up=false);}moves++;render();}));const w=waste.at(-1);top.append(w?card(w,()=>pick('waste',0,0)):button('—',()=>{}));found.forEach((a,i)=>top.append(button(a.length?ranks[a.at(-1).r]+suits[i]:suits[i],()=>move('found',i))));board.append(top);const row=document.createElement('div');row.className='sol-columns';cols.forEach((a,i)=>{const col=document.createElement('div');col.className='sol-column';if(!a.length)col.append(button('K',()=>move('col',i)));a.forEach((c,j)=>{const b=card(c,()=>{if(selected&&move('col',i))return;if(c.up)pick('col',i,j);});if(selected?.type==='col'&&selected.i===i&&selected.j===j)b.classList.add('chosen');col.append(b);});row.append(col);});board.append(row);status.textContent=won?'Ganaste en '+moves+' movimientos':`Movimientos: ${moves}. ${selected?'Seleccione destino':'Seleccione una carta visible'}`;}
+ reset();ticker(content,()=>{if(!won)clock(timer,start);});
+}

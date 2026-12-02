@@ -1,0 +1,53 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 900 1600">
+
+    <defs>
+        <linearGradient id="background" x2="0" y2="1">
+            <stop offset="0" stop-color="#395b94"/>
+            <stop offset="1" stop-color="#12335d"/>
+        </linearGradient>
+
+        <linearGradient id="blue" x2="1" y2="1">
+            <stop offset="0" stop-color="#6598d1"/>
+            <stop offset="1" stop-color="#244b8e"/>
+        </linearGradient>
+
+        <linearGradient id="green" x2="1" y2="1">
+            <stop offset="0" stop-color="#d8ef9e"/>
+            <stop offset="1" stop-color="#4f9d32"/>
+        </linearGradient>
+
+        <linearGradient id="orange" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffe1a0"/>
+            <stop offset="1" stop-color="#db8130"/>
+        </linearGradient>
+    </defs>
+
+    <rect width="900" height="1600"
+          fill="url(#background)"/>
+
+    <g transform="translate(110 600)">
+        <rect x="0" y="15" width="580" height="45"
+              fill="#759d34" opacity=".7"/>
+
+        <rect x="50" y="270" width="340" height="30"
+              fill="#94b744" opacity=".6"/>
+
+        <rect x="75" y="160" width="170" height="170"
+              fill="url(#orange)" opacity=".95"/>
+
+        <rect x="170" y="55" width="310" height="310"
+              fill="#789cc3" opacity=".45"/>
+
+        <rect x="200" y="85" width="290" height="290"
+              fill="url(#blue)" opacity=".95"/>
+
+        <rect x="465" y="305" width="110" height="110"
+              fill="url(#green)"/>
+
+        <rect x="474" y="314" width="92" height="92"
+              fill="none" stroke="#e2f7bd"
+              stroke-width="4" opacity=".8"/>
+    </g>
+
+</svg>

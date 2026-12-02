@@ -1,0 +1,49 @@
+﻿@media (max-width: 600px) {
+    :root {
+        --taskbar-height: 44px;
+    }
+
+    .desktop-icons {
+        top: max(15px, env(safe-area-inset-top));
+        left: max(8px, env(safe-area-inset-left));
+        gap: 16px;
+    }
+
+    .desktop-icon {
+        width: 85px;
+        min-height: 80px;
+    }
+
+    #start-menu {
+        width: min(340px, 95%);
+    }
+
+    #start-button {
+        padding: 0 20px;
+    }
+
+    .menu-content button {
+        min-height: 44px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .desktop-icons {
+        flex-wrap: wrap;
+        max-height: calc(100% - 65px);
+    }
+
+    #start-menu header {
+        padding: 10px 16px;
+    }
+
+    .menu-content button {
+        padding: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: .01ms !important;
+    }
+}
