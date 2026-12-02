@@ -1,0 +1,6 @@
+/* G7.1.12 */
+.xp-power-dialog {max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;}
+.xp-power-body label {min-height:32px;}
+.power98-screen {min-height:100dvh;box-sizing:border-box;}
+.power98-screen button {min-height:44px;}
+@media(pointer:coarse){.xp-power-body label{min-height:44px;}}

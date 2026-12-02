@@ -1,5 +1,6 @@
-import {xpConfirm,xpPrompt,xpAlert} from '../services/dialogs.js';
-import { openWindow } from '../core/window-manager.js';
+import {playSound} from '../services/audio.js';
+import {xpConfirm,xpPrompt,xpAlert,xpError} from '../services/dialogs.js';
+import { openWindow, windowCommand98, canArrange98, arrangeWindows98 } from '../core/window-manager.js';
 import { fs } from '../services/filesystem.js';
 
 export function initializeContextMenu() {
@@ -22,7 +23,7 @@ export function initializeContextMenu() {
         for(const [label,action,disabled] of items) {
             if(!label){const hr=document.createElement('hr');menu.append(hr);continue;}
             const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;b.disabled=Boolean(disabled);
-            b.addEventListener('click',async()=>{close();try{await action();}catch(err){await xpAlert(err.message);}});menu.append(b);
+            b.addEventListener('click',async()=>{close();try{await action();}catch(err){await xpError(err.message);}});menu.append(b);
         }
         const start=document.getElementById('start-menu');start.hidden=true;
         document.getElementById('start-button').setAttribute('aria-expanded','false');
@@ -33,23 +34,31 @@ export function initializeContextMenu() {
         menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
     }
     function choices(target) {
+        if(!target?.closest || !desktop.contains(target))return null;
+        const title=target.closest('.window-titlebar');
+        if(title){const win=title.closest('.classic-window');return [['Restaurar',()=>windowCommand98(win,'restore'),!win.classList.contains('maximized')],['Minimizar',()=>windowCommand98(win,'minimize')],['Maximizar',()=>windowCommand98(win,'maximize'),win.classList.contains('maximized')],['',null],['Cerrar',()=>windowCommand98(win,'close')]];}
+        if(target.closest('#taskbar-apps,#arrange-windows98') || target.id==='taskbar')return [['Ventanas en cascada',()=>arrangeWindows98('cascade'),!canArrange98('cascade')],['Mosaico horizontal',()=>arrangeWindows98('horizontal'),!canArrange98('horizontal')],['Mosaico vertical',()=>arrangeWindows98('vertical'),!canArrange98('vertical')]];
         const icon=target.closest('.desktop-icon');
         if(icon){const id=icon.dataset.app;const items=[['Abrir',()=>openWindow(id)]];
-            if(id==='recycle-bin')items.push(['Vaciar papelera',async()=>{if(await xpConfirm('Eliminar definitivamente todos los elementos de la papelera virtual?'))fs.empty();},!fs.trash().length]);
+            if(icon.dataset.desktop98Id?.startsWith('custom-'))items.push(['Eliminar acceso directo',()=>desktop.dispatchEvent(new CustomEvent('desktop98-remove',{detail:icon}))]);
+            if(id==='recycle-bin')items.push(['Vaciar papelera',async()=>{if(await xpConfirm('Eliminar definitivamente todos los elementos de la papelera virtual?')){const had=fs.trash().length>0;fs.empty();if(had)void playSound('empty');}},!fs.trash().length]);
             return items;
         }
         const item=target.closest('.folder-item');
-        const win=item?.closest('.classic-window');
+        const area=target.closest('.explorer98-items');
+        const win=(item||area)?.closest('.classic-window');
         if(win && ['computer','documents','recycle-bin'].includes(win.dataset.app)) {
-            item.click();
-            const labels=win.dataset.app==='recycle-bin'?['Restaurar','Eliminar']:['Abrir','Eliminar'];
-            return labels.map(label=>{const b=[...win.querySelectorAll('.explorer-tools button')].find(x=>x.textContent===label);return [label,()=>b.click(),!b];});
+            if(item)item.click();
+            const trash=win.dataset.app==='recycle-bin';
+            const labels=item?(trash?['Restaurar','Eliminar','','Propiedades']:['Abrir','','Cortar','Copiar','Pegar','','Cambiar nombre','Eliminar','','Propiedades']):(trash?['Vaciar papelera']:['Nueva carpeta','Nuevo TXT','','Pegar','','Vista: iconos','Lista','Detalles']);
+            return labels.map(label=>{if(!label)return ['',null];const b=[...win.querySelectorAll('.explorer-tools button')].find(x=>x.textContent===label);return [label,()=>{if(b?.isConnected)b.click();},!b||b.disabled];});
         }
         if(target===desktop || target.closest('.desktop-icons') && !icon || target.id==='window-layer') {
-            return [['Actualizar',()=>window.dispatchEvent(new Event('virtual-fs-change'))],['',null],['Nueva carpeta en Mis documentos',async()=>{const name=await xpPrompt('Nombre de carpeta');if(name)fs.create('docs',name,'folder');}],['Nuevo documento TXT',async()=>{const name=await xpPrompt('Nombre del documento','Nuevo.txt');if(name)fs.create('docs',name,'file');}],['',null],['Propiedades',()=>openWindow('settings')]];
+            return [['Organizar iconos',()=>desktop.dispatchEvent(new Event('desktop98-arrange'))],['Nuevo acceso directo',()=>desktop.dispatchEvent(new Event('desktop98-create'))],['Actualizar',()=>{window.dispatchEvent(new Event('virtual-fs-change'));desktop.dispatchEvent(new Event('desktop98-refresh'));}],['',null],['Nueva carpeta en Mis documentos',async()=>{const name=await xpPrompt('Nombre de carpeta');if(name)fs.create('docs',name,'folder');}],['Nuevo documento TXT',async()=>{const name=await xpPrompt('Nombre del documento','Nuevo.txt');if(name)fs.create('docs',name,'file');}],['',null],['Propiedades',()=>openWindow('settings')]];
         }
         return null;
     }
+    document.getElementById('arrange-windows98')?.addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();show(choices(e.currentTarget),r.left,r.top-110,e.currentTarget);});
     desktop.addEventListener('contextmenu',ev=>{if(performance.now()<suppressUntil && suppressedTarget?.contains(ev.target)){ev.preventDefault();return;} const items=choices(ev.target);if(!items)return;ev.preventDefault();show(items,ev.clientX,ev.clientY,ev.target);});
     desktop.addEventListener('pointerdown',ev=>{
         if(ev.pointerType==='mouse'||ev.button!==0||!ev.isPrimary||!ev.target.closest('.desktop-icon,.folder-item')&&ev.target!==desktop)return;
@@ -94,9 +103,10 @@ export function initializeContextMenu() {
     },true);
     document.addEventListener('pointerdown',ev=>{if(!menu.contains(ev.target))close();},true);
     document.addEventListener('keydown',ev=>{
+        if(document.querySelector('dialog[open]')){close();return;}
         if(ev.key==='Escape'){close(true);return;}
         if(ev.key==='ContextMenu'||ev.shiftKey&&ev.key==='F10'){const t=document.activeElement;const items=choices(t);if(items){ev.preventDefault();const r=t.getBoundingClientRect();show(items,r.left,r.bottom,t);}}
-        if(!menu.hidden&&['ArrowDown','ArrowUp'].includes(ev.key)){ev.preventDefault();const bs=[...menu.querySelectorAll('button:not(:disabled)')];const i=bs.indexOf(document.activeElement);bs[(i+(ev.key==='ArrowDown'?1:-1)+bs.length)%bs.length]?.focus();}
+        if(!menu.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(ev.key)){ev.preventDefault();const bs=[...menu.querySelectorAll('button:not(:disabled)')];const i=bs.indexOf(document.activeElement);bs[ev.key==='Home'?0:ev.key==='End'?bs.length-1:(i+(ev.key==='ArrowDown'?1:-1)+bs.length)%bs.length]?.focus();}
     });
     window.addEventListener('resize',()=>close());
 }

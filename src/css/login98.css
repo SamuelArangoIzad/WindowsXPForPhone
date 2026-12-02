@@ -1,0 +1,17 @@
+/* G7.1.3: classic local welcome */
+#login98[hidden] { display: none !important; }
+#login98 { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: auto; background: #008080; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); color: #000; }
+.login98-panel { width: min(100%, 390px); max-height: 100%; overflow: auto; padding: 3px; background: #c0c0c0; border: 2px outset #eee; font: 13px Tahoma, Arial, sans-serif; }
+#login98-title { background: #000080; color: #fff; font: bold 13px Tahoma, Arial, sans-serif; padding: 5px; margin: 0; }
+.login98-body { padding: 14px; display: grid; gap: 10px; }
+#login98-name { width: 100%; min-height: 30px; background: white; color: black; border: 2px inset #eee; padding: 4px; font: inherit; }
+.login98-remember { display: flex; align-items: center; gap: 8px; }
+.login98-note { font-size: 12px; }
+#login98-error:empty { display: none; }
+#login98-error { color: #800000; }
+.login98-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.login98-actions button { min-width: 90px; min-height: 32px; padding: 4px 10px; background: #c0c0c0; color: #000; border: 2px outset #eee; }
+.login98-actions button:active { border-style: inset; }
+#login98 :focus-visible { outline: 2px dotted #000; outline-offset: 2px; }
+#login98-user { overflow-wrap: anywhere; }
+@media (pointer: coarse) { .login98-actions button, #login98-name, .login98-remember { min-height: 44px; } #login98-name { font-size: 16px; } }

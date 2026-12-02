@@ -1,0 +1,11 @@
+/* G7.1.6 - nested classic Start menu */
+#start-menu .start-submenu[hidden] { display:none !important; }
+#start-menu .start-submenu { margin:2px 0 3px 8px; padding:2px; border:2px inset #eee; background:var(--settings-face,#c0c0c0); }
+#start-menu .start-submenu .start-submenu { margin-left:6px; }
+#start-menu .start-category[aria-expanded=true] .start-arrow { transform:rotate(90deg); }
+#start-menu .start-item,#start-menu .start-category { min-height:32px; font-size:12px; }
+#start-menu .start-item span,#start-menu .start-category span { min-width:0; overflow-wrap:anywhere; }
+#start-menu .start-category img,#start-menu .start-item img { width:20px; height:20px; }
+#start-menu .start-item:focus-visible,#start-menu .start-category:focus-visible { outline:1px dotted #fff; outline-offset:-3px; }
+.xp-dialog-body > div { white-space:pre-line; overflow-wrap:anywhere; }
+@media(pointer:coarse) { #start-menu .start-item,#start-menu .start-category { min-height:44px; } }

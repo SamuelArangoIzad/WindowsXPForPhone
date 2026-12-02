@@ -1,0 +1,20 @@
+/* G7.1.10: classic cursor and restrained visual effects. */
+@media (pointer:fine) {
+ html[data-cursor98="classic"] #desktop {cursor:url('../../assets/icons/cursor98-arrow.svg') 2 1,default;}
+ html[data-cursor98="classic"] #desktop button {cursor:url('../../assets/icons/cursor98-arrow.svg') 2 1,pointer;}
+ html[data-cursor98="classic"] #boot-screen {cursor:url('../../assets/icons/cursor98-wait.svg') 12 12,wait;}
+ html[data-cursor98="classic"] #boot-screen button {cursor:pointer;}
+ html[data-cursor98="classic"] #desktop :is(input:not([type=button]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]) {cursor:text;}
+}
+@keyframes menu98-enter {from {opacity:.3;} to {opacity:1;}}
+@keyframes window98-enter {from {opacity:.35;transform:translateY(5px);} to {opacity:1;transform:translateY(0);}}
+@keyframes window98-minimize {from {opacity:1;transform:scale(1);} to {opacity:0;transform:scale(.94) translateY(12px);}}
+html[data-effects98="on"] :is(#start-menu,#classic-context-menu):not([hidden]),html[data-effects98="on"] .dialog98[open] {animation:menu98-enter 100ms linear;}
+html[data-effects98="on"] .classic-window:not([hidden]) {animation:window98-enter 130ms ease-out;}
+html[data-effects98="on"] .classic-window.window98-minimizing {animation:window98-minimize 110ms ease-in both;pointer-events:none;}
+html[data-effects98="off"] :is(.classic-window,#start-menu,#classic-context-menu,.dialog98,.splash98-track span) {animation:none!important;transition:none!important;}
+@media (prefers-reduced-motion:reduce) {html[data-effects98] :is(.classic-window,#start-menu,#classic-context-menu,.dialog98,.splash98-track span) {animation:none!important;transition:none!important;}}
+
+/* G7.1.11 sound preferences */
+.sound98-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0;}
+.sound98-row label {display:flex;align-items:center;gap:5px;}

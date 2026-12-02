@@ -8,8 +8,8 @@
   "display": "standalone",
   "orientation": "any",
   "lang": "es",
-  "theme_color": "#264a7b",
-  "background_color": "#264a7b",
+  "theme_color": "#008080",
+  "background_color": "#008080",
   "icons": [
     {
       "src": "./assets/icons/pwa/app-192.png",

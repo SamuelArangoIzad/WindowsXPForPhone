@@ -1,0 +1,7 @@
+/* G7.1.9 */
+#classic-context-menu {max-height:calc(100% - 8px);max-width:calc(100% - 8px);overflow:auto;border-radius:0;}
+#classic-context-menu button:focus-visible {outline:1px dotted currentColor;outline-offset:-3px;}
+.dialog98-message {white-space:pre-wrap;overflow-wrap:anywhere;}
+.dialog98 {max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);overflow:auto;box-sizing:border-box;}
+.dialog98 input {max-width:100%;box-sizing:border-box;}
+@media (pointer:coarse) {#classic-context-menu button {min-height:36px;} .dialog98 footer button {min-height:36px;}}

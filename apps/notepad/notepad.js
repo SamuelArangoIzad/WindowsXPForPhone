@@ -8,6 +8,7 @@ export function mountNotepad(content){
  const editor=document.createElement('textarea');editor.setAttribute('aria-label','Documento de texto');editor.spellcheck=false;
  const status=msg=>{win.querySelector('.window-status').textContent=msg;};
  const dirty=()=>editor.value!==baseline;
+ win.hasUnsavedChanges98=dirty;
  const refresh=()=>{const name=fs.get(id)?.name||'Sin titulo';win.querySelector('.window-title').textContent=(dirty()?'* ':'')+name+' - Bloc de notas';status(`${editor.value.length} caracteres`);};
  const guard=async()=>!dirty()||await xpConfirm('Descartar cambios sin guardar?');
  function command(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{try{await fn();}catch(e){status(e.message);}};return b;}

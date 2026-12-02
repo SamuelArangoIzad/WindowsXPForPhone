@@ -1,0 +1,13 @@
+/* G7.1.5 - Quick Launch and task buttons */
+#quick-launch98 { display:flex; align-items:center; gap:2px; padding:0 4px; border-left:1px solid #808080; border-right:1px solid #fff; flex:none; }
+#quick-launch98 button { width:26px; height:26px; padding:2px; display:grid; place-items:center; color:#000; background:#c0c0c0; border:1px solid transparent; font-size:18px; }
+#quick-launch98 button:hover,#quick-launch98 button:focus-visible { border-color:#fff #808080 #808080 #fff; }
+#quick-launch98 button:active,#quick-launch98 button[aria-pressed="true"] { border-color:#808080 #fff #fff #808080; }
+#quick-launch98 img { width:19px; height:19px; pointer-events:none; }
+#taskbar-apps { display:flex; align-items:center; overflow-x:auto; overflow-y:hidden; gap:3px; min-width:0; scrollbar-width:none; }
+#taskbar-apps::-webkit-scrollbar { display:none; }
+#taskbar-apps .task-app { flex:0 1 150px; min-width:68px; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#taskbar-apps .task-app.active { font-weight:bold; background:#ddd; }
+#taskbar-apps .task-minimized { font-weight:normal; }
+@media(max-width:600px) { #quick-launch98 button[data-app] { display:none; } #quick-launch98 { padding:0 2px; } #taskbar-apps .task-app { flex:0 0 85px; } }
+@media(pointer:coarse) { #quick-launch98 button { min-width:36px; min-height:32px; } }

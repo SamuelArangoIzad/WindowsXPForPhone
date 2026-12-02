@@ -1,3 +1,5 @@
+import { initializeMobileViewport } from "../services/window-viewport.js";
+import { initializeDesktop98 } from "../components/desktop98.js";
 import { initializeSystemTray } from "../components/system-tray.js";
 import { initializePower } from "../services/power.js";
 import {xpConfirm} from '../services/dialogs.js';
@@ -16,11 +18,12 @@ import { initializeStartMenu }
 import { initializeFullscreen }
     from "../services/fullscreen.js";
 
-import { openWindow }
+import { openWindow, toggleDesktop }
     from "./window-manager.js";
 
 export function boot() {
 
+    initializeMobileViewport();
     initializeBootScreen();
     initializeClock();
     initializeStartMenu();
@@ -33,7 +36,9 @@ export function boot() {
     window.addEventListener("virtual-fs-change", syncTrashIcon);
 
 
-    document.querySelectorAll("[data-app]").forEach(button => {
+    initializeDesktop98();
+    document.getElementById("show-desktop98")?.addEventListener("click", toggleDesktop);
+    document.querySelectorAll("[data-app]:not(.desktop-icon)").forEach(button => {
 
         button.addEventListener("click", () => {
 

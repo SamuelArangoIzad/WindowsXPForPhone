@@ -1,0 +1,36 @@
+/* G7.1.13: safe areas, compact controls and visible keyboard viewport. */
+:root { --xp-visible-height:100dvh; --xp-visible-top:0px; }
+@media (pointer:coarse), (max-width:760px) {
+ #desktop,#boot-screen,#login98,.power98-screen {
+   position:fixed; inset:auto; top:var(--xp-visible-top); left:0; right:0;
+   height:var(--xp-visible-height); min-height:0; max-height:var(--xp-visible-height);
+ }
+ #window-layer {top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);}
+ #taskbar {padding-left:max(3px,env(safe-area-inset-left));padding-right:max(3px,env(safe-area-inset-right));}
+ #start-menu {left:env(safe-area-inset-left,0px);max-height:max(0px,calc(100% - var(--taskbar-height) - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px) - 6px));overflow:auto;overscroll-behavior:contain;}
+ .xp-tray-panel {right:max(3px,env(safe-area-inset-right));max-height:max(0px,calc(100% - var(--taskbar-height) - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px) - 8px));}
+ .xp-dialog {inset:auto;top:calc(var(--xp-visible-top) + env(safe-area-inset-top,0px));bottom:auto;left:0;right:0;margin:0 auto;transform:none;max-height:max(0px,calc(var(--xp-visible-height) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px));overflow:auto;overscroll-behavior:contain;}
+ #login98 {align-items:safe center;}
+ #login98-name,.xp-dialog input:not([type=checkbox]):not([type=radio]),.classic-window textarea,.classic-window input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]) {font-size:16px;}
+ .classic-window .window-content {min-height:0;overscroll-behavior:contain;}
+ #boot-screen .post98 {padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
+ #boot-screen .splash98 {padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
+ .power98-screen {padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto;}
+}
+@media(pointer:coarse) {
+ :root {--taskbar-height:44px;}
+ #start-button {padding-inline:6px;min-width:44px;}
+ #quick-launch98 button,#arrange-windows98 {min-height:40px;}
+ #taskbar-apps .task-app {min-height:38px;}
+ #system-tray .xp-tray-button,#system-tray .xp-tray-clock {min-height:40px;}
+ .window-titlebar .window-controls button,.window-titlebar .window-system98 {min-height:32px;min-width:32px;}
+ .xp-dialog footer button,#classic-context-menu button {min-height:44px;}
+ #start-menu footer button {min-height:44px;}
+ #desktop .desktop-icons {overscroll-behavior:contain;}
+}
+@media(max-width:360px) and (pointer:coarse) {
+ #quick-launch98 {padding-inline:0;}
+ #system-tray {gap:0;padding-inline:1px;}
+ #system-tray .xp-tray-button {padding-inline:1px;}
+ #start-button {font-size:12px;}
+}

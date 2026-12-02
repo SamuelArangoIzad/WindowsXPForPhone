@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    
-    
+
+
     <title>WindowsXPForPhone</title>
 
     <link rel="stylesheet" href="./src/css/variables.css">
@@ -17,12 +17,14 @@
     <link rel="stylesheet" href="./src/css/classic.css">
     <link rel="stylesheet" href="./src/css/windows.css">
     <link rel="stylesheet" href="./src/css/retro-enhancements.css">
+    <!-- G7.1.1 classic visual foundation -->
+    <link rel="stylesheet" href="./src/css/windows98-theme.css">
     <link rel="icon" href="./assets/icons/system/computer.svg" type="image/svg+xml">
     <link rel="icon" type="image/svg+xml" href="./assets/icons/system/favicon.svg">
     <!-- G5.1 PWA identity -->
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./assets/icons/pwa/apple-touch-icon.png">
-    <meta name="theme-color" content="#264a7b">
+    <meta name="theme-color" content="#008080">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -30,18 +32,61 @@
     <!-- G5.3 install PWA -->
     <script type="module" src="./src/js/services/install-pwa.js"></script>
     <!-- G5.4 immersive mode -->
+    <!-- G7.1.2 simulated startup -->
+    <link rel="stylesheet" href="./src/css/boot98.css">
+    <!-- G7.1.3 local welcome -->
+    <link rel="stylesheet" href="./src/css/login98.css">
+    <!-- G7.1.4 desktop arrangement -->
+    <link rel="stylesheet" href="./src/css/desktop98.css">
+    <!-- G7.1.5 taskbar -->
+    <link rel="stylesheet" href="./src/css/taskbar98.css">
+    <!-- G7.1.7 advanced windows -->
+    <link rel="stylesheet" href="./src/css/windows98-manager.css">
+    <!-- G7.1.8 advanced explorer -->
+    <link rel="stylesheet" href="./src/css/explorer98.css">
+    <!-- G7.1.6 hierarchical start menu -->
+    <link rel="stylesheet" href="./src/css/start98.css">
+    <!-- G7.1.9 context and dialogs -->
+    <link rel="stylesheet" href="./src/css/context98.css">
+    <!-- G7.1.10 classic cursors and effects -->
+    <link rel="stylesheet" href="./src/css/effects98.css">
+    <!-- G7.1.11 system sound events -->
+    <!-- G7.1.12 virtual power lifecycle -->
+    <link rel="stylesheet" href="./src/css/power98.css">
+    <!-- G7.1.13 mobile visual viewport -->
+    <link rel="stylesheet" href="./src/css/mobile98.css">
 </head>
 <body>
 
-    <section id="boot-screen">
-        <div class="boot-brand">
-            <span>Windows</span><strong>XP</strong>
+    <section id="boot-screen" aria-label="Arranque virtual">
+        <div class="post98" id="post98">
+            <h1>XPForPhone Virtual BIOS</h1>
+            <p>POST — simulación de arranque</p>
+            <pre id="post98-log" aria-hidden="true"></pre>
         </div>
-        <p>ForPhone</p>
+        <div class="splash98" id="splash98" hidden>
+            <span class="splash98-caption">Escritorio virtual</span>
+            <h1>Windows <strong>98</strong></h1>
+            <p>ForPhone · Classic Edition</p>
+            <div class="splash98-track" aria-hidden="true"><span></span></div>
+        </div>
+        <button type="button" id="boot98-skip">Omitir arranque</button>
+        <span id="boot98-status" role="status" class="boot98-sr">Iniciando escritorio virtual</span>
+    </section>
 
-        <div class="boot-progress">
-            <div></div>
-        </div>
+    <section id="login98" hidden aria-labelledby="login98-title">
+        <form id="login98-form" class="login98-panel">
+            <h1 id="login98-title">Bienvenido a WindowsXPForPhone</h1>
+            <div class="login98-body">
+                <p>Introduzca su nombre de usuario local.</p>
+                <label for="login98-name">Usuario:</label>
+                <input id="login98-name" maxlength="40" autocomplete="off" value="Usuario local">
+                <label class="login98-remember"><input id="login98-remember" type="checkbox"> Recordar usuario</label>
+                <p class="login98-note">Perfil visual. Los archivos virtuales son compartidos en este navegador.</p>
+                <p id="login98-error" role="status"></p>
+                <div class="login98-actions"><button type="submit">Entrar</button><button type="button" id="login98-guest">Invitado</button></div>
+            </div>
+        </form>
     </section>
 
     <main id="desktop" hidden>
@@ -67,7 +112,7 @@
         <section id="window-layer"></section>
 
         <nav id="start-menu" hidden>
-            <header>Usuario local</header>
+            <header id="login98-user">Usuario local</header>
 
             <div class="menu-content">
                 <button data-app="computer">Mi PC</button>
@@ -95,7 +140,14 @@
                 Inicio
             </button>
 
-            <div id="taskbar-apps"></div>
+            <nav id="quick-launch98" aria-label="Inicio rápido">
+                <button type="button" id="show-desktop98" title="Mostrar escritorio" aria-label="Mostrar escritorio" aria-pressed="false">▣</button>
+                <button type="button" data-app="computer" title="Mi PC" aria-label="Mi PC"><img src="./assets/icons/system/computer.svg" alt=""></button>
+                <button type="button" data-app="notepad" title="Bloc de notas" aria-label="Bloc de notas"><img src="./assets/icons/system/notepad.svg" alt=""></button>
+                <button type="button" data-app="media" title="Multimedia" aria-label="Multimedia"><img src="./assets/icons/system/media.svg" alt=""></button>
+            </nav>
+            <button type="button" id="arrange-windows98" title="Organizar ventanas" aria-label="Organizar ventanas">▤</button>
+            <div id="taskbar-apps" role="group" aria-label="Ventanas abiertas"></div>
 
             <div id="system-tray">
                 <time id="clock">00:00</time>
@@ -109,5 +161,3 @@
     <script type="module" src="./src/js/services/offline-registration.js"></script>
 </body>
 </html>
-
-

@@ -1,0 +1,20 @@
+/* G7.1.1 - Windows 98 classic visual foundation */
+:root { --classic-face:#c0c0c0; --classic-light:#fff; --classic-shadow:#808080; --classic-dark:#000; --classic-title:#000080; --classic-desktop:#008080; }
+#desktop { background:#008080; }
+#desktop .window-titlebar { border-radius:0; }
+#desktop .classic-window:not(.window-focused) .window-titlebar { background:#808080; color:#fff; }
+#desktop .classic-window.window-focused .window-titlebar { background:linear-gradient(90deg,var(--settings-title,#000080),var(--settings-gradient,#1084d0)); }
+.classic-window { border-color:#fff #404040 #404040 #fff; border-radius:0; }
+#taskbar { color:#000; border-top:2px solid #fff; box-shadow:0 -1px #808080; }
+#start-button, .task-app, .window-controls button { border-radius:0; border-color:#fff #404040 #404040 #fff; }
+#start-button[aria-expanded="true"], .task-app.active, .window-controls button:active { border-color:#404040 #fff #fff #404040; }
+#start-menu::before { content:"Windows 98"; background:#808080; color:#fff; }
+#start-menu .start-item:focus-visible, #start-menu .start-category:focus-visible, #start-menu footer button:focus-visible { outline:1px dotted white; outline-offset:-3px; background:#000080; color:#fff; }
+.desktop-icon { text-shadow:none; }
+.desktop-icon > span:last-child { background:transparent; color:#fff; padding:1px 2px; text-shadow:1px 1px #333; }
+.desktop-icon:hover > span:last-child, .desktop-icon:focus-visible > span:last-child, .desktop-icon.xp-touch-selected > span:last-child { background:#000080; }
+@media (min-width:761px) and (pointer:fine) {
+ .desktop-icons { grid-template-columns:72px; grid-auto-rows:72px; grid-auto-flow:row; width:76px; max-height:calc(100% - var(--taskbar-height) - 24px); overflow-y:auto; }
+ .desktop-icon .icon { width:32px; height:32px; }
+}
+@media (pointer:coarse) { #start-menu .start-item,#start-menu .start-category,#start-menu footer button { min-height:44px; } }

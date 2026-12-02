@@ -1,0 +1,17 @@
+/* G7.1.2: original artwork and simulated POST */
+#boot-screen { position: relative; overflow: auto; min-height: 0; padding: 16px; justify-content: center; }
+#boot-screen .post98 { position: absolute; inset: 0; padding: max(16px, env(safe-area-inset-top)) 16px 76px; overflow: auto; color: #e0e0e0; background: #000; font: 14px/1.55 "Courier New", monospace; }
+#boot-screen .post98 h1 { font-size: clamp(16px, 4vw, 24px); color: #fff; }
+#boot-screen .post98 p { font: inherit; margin: 8px 0 20px; }
+#post98-log { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+#boot-screen .splash98 { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(150deg,#e4f2ff,#87b8e2 55%,#407bac); color: #111; padding: 16px 16px 70px; text-align: center; }
+.splash98-caption { font-size: 14px; }
+.splash98 h1 { font: bold clamp(36px, 10vw, 84px)/1.1 Arial,sans-serif; letter-spacing: -2px; }
+.splash98 h1 strong { color: #bc301b; }
+#boot-screen .splash98 p { color: #111; font-size: 16px; }
+.splash98-track { width: min(280px, 75vw); height: 14px; background: #17365c; border: 2px solid #fff; overflow: hidden; margin-top: 24px; }
+.splash98-track span { display: block; height: 100%; width: 35%; background: linear-gradient(90deg,#17365c,#fff,#17365c); animation: boot98-slide 1s linear infinite; }
+@keyframes boot98-slide { from { transform: translateX(-100%); } to { transform: translateX(390%); } }
+#boot98-skip { position: absolute; z-index: 2; bottom: max(12px, env(safe-area-inset-bottom)); right: max(12px, env(safe-area-inset-right)); min-height: 44px; padding: 6px 12px; background: #c0c0c0; color: #000; border: 2px outset #eee; }
+.boot98-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .splash98-track span { animation: none; } }

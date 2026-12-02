@@ -9,6 +9,7 @@ export function mountPaint(content) {
  const tools=document.createElement('div');tools.className='paint-tools';
  const palette=document.createElement('div');palette.className='paint-palette';
  let tool='pen',color='#000000',size=3,drag=null,history=[],redo=[],dirty=false;
+ win.hasUnsavedChanges98=()=>dirty||drag!==null;
  function snapshot(){return ctx.getImageData(0,0,canvas.width,canvas.height);}
  function remember(image){history.push(image);if(history.length>16)history.shift();redo=[];dirty=true;}
  function clear(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);}

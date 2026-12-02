@@ -1,0 +1,10 @@
+/* G7.1.7 - window management */
+#window-layer .classic-window {box-sizing:border-box;}
+.window-titlebar .window-title {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px;}
+.window-system98,#arrange-windows98 {background:#c0c0c0;color:#000;border:2px outset #eee;flex:none;padding:0 3px;}
+.window-system98 {width:21px;height:21px;}
+.window-system98:active,#arrange-windows98:active {border-style:inset;}
+.window-resize98 {position:absolute;right:0;bottom:0;width:13px;height:13px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#808080 3px 4px,#fff 4px 5px);clip-path:polygon(100% 0,100% 100%,0 100%);}
+.classic-window.maximized .window-resize98 {display:none;}
+@media(max-width:760px), (max-height:500px) and (pointer:coarse) {.window-resize98,#arrange-windows98 {display:none;} }
+@media(pointer:coarse){.window-system98{width:30px;height:30px;}}
